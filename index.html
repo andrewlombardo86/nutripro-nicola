@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#062825" />
   <title>NutriPro Nicola — Clinical Nutrition Suite</title>
   <link rel="manifest" href="manifest.json" />
+  <script src="https://cloudflare.com"></script>
   <style>
     :root {
       --bg: #062825; --surface: #0d3b36; --surface2: #15524b;
@@ -17,7 +18,7 @@
     body {
       margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: linear-gradient(180deg, #062825 0%, #09332f 100%);
-      color: var(--text); padding-bottom: 86px; line-height: 1.45;
+      color: var(--text); padding-bottom: 88px; line-height: 1.45;
     }
     header {
       position: sticky; top: 0; z-index: 20; background: rgba(6, 40, 37, 0.95);
@@ -40,13 +41,17 @@
       border-radius: 18px; padding: 15px; margin-bottom: 14px;
     }
     h2 { margin: 0 0 6px; font-size: 1.12rem; }
+    h3.sec-title {
+      margin: 14px 0 8px; font-size: 0.88rem; color: var(--gold);
+      text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); padding-bottom: 4px;
+    }
     p.sub { margin: 0 0 12px; color: #ccfbf1; font-size: 0.84rem; opacity: 0.88; }
     label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-    select, textarea, input[type="text"], input[type="number"], input[type="password"] {
+    select, textarea, input[type="text"], input[type="number"], input[type="time"], input[type="password"] {
       width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 12px; font-size: 0.94rem; font-family: inherit; margin-bottom: 10px;
+      border-radius: 12px; padding: 10px 12px; font-size: 0.92rem; font-family: inherit; margin-bottom: 10px;
     }
-    textarea { min-height: 84px; resize: vertical; }
+    textarea { min-height: 76px; resize: vertical; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
@@ -63,6 +68,11 @@
       background: linear-gradient(135deg, var(--accent), var(--gold));
       color: #062825; font-weight: 800; font-size: 0.96rem; cursor: pointer; margin-bottom: 8px;
     }
+    .btn-pdf {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #fb7185, #f59e0b);
+      color: #1f0912; font-weight: 800; font-size: 0.96rem; cursor: pointer; margin-bottom: 8px;
+    }
     .btn-secondary {
       width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 12px;
       background: var(--surface2); color: var(--text); font-weight: 700; font-size: 0.88rem; cursor: pointer; margin-bottom: 8px;
@@ -70,7 +80,7 @@
     .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.5; }
     .out-box {
       background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; margin-top: 10px; white-space: pre-wrap; font-size: 0.91rem; display: none;
+      padding: 14px; margin-top: 10px; white-space: pre-wrap; font-size: 0.9rem; display: none;
     }
     .food-item {
       background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
@@ -201,24 +211,137 @@
       </div>
     </section>
 
-    <!-- TAB 2: GENERATORE PIANI ALIMENTARI -->
+    <!-- TAB 2: ANAMNESI ALIMENTARE & PIANO NUTRIZIONALE PDF -->
     <section id="tab-plan" class="tab-panel">
       <div class="card">
-        <h2>🍽️ Elaborazione Piano Nutrizionale IA</h2>
-        <p class="sub">Genera uno schema alimentare pesato a crudo calibrato sui macro appena calcolati, con tabella sostituzioni per il paziente.</p>
+        <h2>📋 Anamnesi Alimentare & Stile di Vita</h2>
+        <p class="sub">Questionario clinico standardizzato (ritmi circadiani, idratazione, abitudini e fisiologia) per calibrare il piano nutrizionale.</p>
 
-        <label>Struttura del Piano</label>
+        <h3 class="sec-title">1. Ritmi Giornalieri, Lavoro & Sonno</h3>
+        <div class="row2">
+          <div>
+            <label>A che ora ti svegli di solito?</label>
+            <input id="q-wake" type="time" value="07:00" />
+          </div>
+          <div>
+            <label>A che ora vai a dormire?</label>
+            <input id="q-sleep" type="time" value="23:30" />
+          </div>
+        </div>
+
+        <label>Cosa fai durante la giornata? (Occupazione e routine)</label>
+        <select id="q-job">
+          <option value="Lavoro sedentario d'ufficio / scrivania (orario diurno)">Lavoro d'ufficio / scrivania (orario diurno)</option>
+          <option value="Lavoro dinamico in piedi o a contatto col pubblico">Lavoro in piedi / dinamico (negozio, corsia, movimento)</option>
+          <option value="Lavoro su turni (mattina / pomeriggio / notte)">Lavoro su turni (anche notturni o spezzati)</option>
+          <option value="Lavoro fisico / manuale intenso">Lavoro fisico / manuale pesante</option>
+          <option value="Studio / Lavoro da casa (smart working)">Smart working / Studio da casa</option>
+        </select>
+
+        <div class="row2">
+          <div>
+            <label>Dove pranzi abitualmente?</label>
+            <select id="q-lunch">
+              <option value="A casa (cucina fresca)">A casa (posso cucinare)</option>
+              <option value="Fuori casa con schiscetta / lunch-box preparato">Fuori casa (schiscetta / lunch-box)</option>
+              <option value="Bar / Tavola calda / Mensa">Bar / Tavola calda / Mensa</option>
+              <option value="Pranzo molto veloce (15-20 min)">Pasto rapidissimo (15-20 min)</option>
+            </select>
+          </div>
+          <div>
+            <label>Quando ti alleni di solito?</label>
+            <select id="q-workout">
+              <option value="Non mi alleno regolarmente">Nessun allenamento fisso</option>
+              <option value="Al mattino presto (prima di lavoro)">Mattina presto</option>
+              <option value="In pausa pranzo">Pausa pranzo</option>
+              <option value="Nel tardo pomeriggio / sera (18-20)">Tardo pomeriggio / Sera</option>
+            </select>
+          </div>
+        </div>
+
+        <h3 class="sec-title">2. Idratazione, Caffè & Abitudini Voluttuarie</h3>
+        <div class="row3">
+          <div>
+            <label>Quanta acqua bevi?</label>
+            <select id="q-water">
+              <option value="Meno di 1 litro al giorno (poca)">&lt; 1 Litro</option>
+              <option value="Circa 1 - 1,5 litri al giorno" selected>1 – 1,5 Litri</option>
+              <option value="Circa 2 litri al giorno">2 Litri</option>
+              <option value="Oltre 2,5 litri al giorno">&gt; 2,5 Litri</option>
+            </select>
+          </div>
+          <div>
+            <label>Quanti caffè al giorno?</label>
+            <select id="q-coffee">
+              <option value="Nessun caffè">0 caffè</option>
+              <option value="1-2 caffè al giorno" selected>1–2 caffè</option>
+              <option value="3-4 caffè al giorno">3–4 caffè</option>
+              <option value="5 o più caffè al giorno">5+ caffè</option>
+            </select>
+          </div>
+          <div>
+            <label>Alcol / Bevande dolci</label>
+            <select id="q-alcohol">
+              <option value="Mai o rarissimo">Mai / Raro</option>
+              <option value="Solo nel weekend (1-2 bicchieri)" selected>Solo weekend</option>
+              <option value="Quasi tutti i giorni ai pasti">Quotidiano</option>
+            </select>
+          </div>
+        </div>
+
+        <h3 class="sec-title">3. Comportamento Alimentare & Fisiologia</h3>
+        <div class="row2">
+          <div>
+            <label>Quanti pasti fai oggi?</label>
+            <select id="q-meals">
+              <option value="2-3 pasti principali senza spuntini">Solo 2–3 pasti (salto spuntini)</option>
+              <option value="3 pasti principali + 1-2 spuntini" selected>3 pasti + 1–2 spuntini</option>
+              <option value="Spizzico spesso fuori pasto">Spizzico spesso fuori pasto</option>
+            </select>
+          </div>
+          <div>
+            <label>Fame nervosa / Voglia di dolce</label>
+            <select id="q-cravings">
+              <option value="Rara / Buon controllo">Rara / Buon controllo</option>
+              <option value="Nel tardo pomeriggio (post-lavoro)" selected>Tardo pomeriggio</option>
+              <option value="Dopo cena / Serale">Dopo cena / Serale</option>
+              <option value="Sotto stress lavorativo">Sotto stress</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label>Qualità del sonno</label>
+            <select id="q-sleepq">
+              <option value="Riposante e continuo" selected>Riposante</option>
+              <option value="Sonno leggero / risvegli notturni">Risvegli notturni</option>
+              <option value="Stanchezza cronica al risveglio">Stanchezza al risveglio</option>
+            </select>
+          </div>
+          <div>
+            <label>Digestione & Alvo intestinale</label>
+            <select id="q-gut">
+              <option value="Regolare senza gonfiore" selected>Regolare</option>
+              <option value="Gonfiore addominale post-prandiale">Gonfiore dopo i pasti</option>
+              <option value="Tendenzialmente stitico / lento">Tendenza stipsi</option>
+            </select>
+          </div>
+        </div>
+
+        <h3 class="sec-title">4. Formato Piano & Note Cliniche</h3>
+        <label>Struttura del Piano Nutrizionale</label>
         <select id="plan-type">
-          <option value="Schema giornaliero dettagliato su 5 pasti (Colazione, Spuntino, Pranzo, Merenda, Cena) + Tabella Sostituzioni">Giornata Tipo Completa + Tabella Equivalenze</option>
+          <option value="Schema giornaliero dettagliato calibrato sugli orari del paziente (Colazione, Spuntino, Pranzo, Merenda, Cena) + Tabella Sostituzioni Isoenergetiche">Giornata Tipo Calibrata sugli Orari + Tabella Equivalenze</option>
           <option value="Menu settimanale su 7 giorni con grammature a crudo e lista della spesa">Settimanale 7 Giorni + Lista Spesa</option>
           <option value="Schema pratico con pasti veloci / lunch-box da portare al lavoro">Pratico Fuori Casa / Lunch-Box Lavoro</option>
         </select>
 
-        <label>Preferenze, Tradizione Siciliana, Intolleranze o Patologie</label>
-        <textarea id="plan-notes" placeholder="Es. Ama cucina mediterranea/siciliana, pranzo veloce fuori casa, intolleranza al lattosio, no pesce azzurro..."></textarea>
+        <label>Gusti, Tradizione Siciliana, Intolleranze, Allergie o Terapie</label>
+        <textarea id="plan-notes" placeholder="Es. Predilige dieta mediterranea/siciliana, intolleranza al lattosio, no pesce azzurro, assume integratori o farmaci..."></textarea>
 
-        <button id="plan-btn" class="btn-primary" onclick="generateDietPlan()">✨ Genera Piano Nutrizionale Professionale</button>
-        <button id="copy-plan-btn" class="btn-secondary" style="display:none;" onclick="copyPlan()">📋 Copia Piano per Referto / Word</button>
+        <button id="plan-btn" class="btn-primary" onclick="generateDietPlan()">✨ Elabora Piano Nutrizionale Clinico</button>
+        <button id="pdf-plan-btn" class="btn-pdf" style="display:none;" onclick="exportPlanToPDF()">📄 Scarica Referto Piano in PDF</button>
         <div id="plan-out" class="out-box"></div>
       </div>
     </section>
@@ -267,7 +390,7 @@
 
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="switchTab('calc', this)"><span class="ico">📊</span>Calcoli</button>
-    <button class="nav-btn" onclick="switchTab('plan', this)"><span class="ico">🍽️</span>Piano IA</button>
+    <button class="nav-btn" onclick="switchTab('plan', this)"><span class="ico">📋</span>Anamnesi & PDF</button>
     <button class="nav-btn" onclick="switchTab('db', this)"><span class="ico">🔍</span>Alimenti</button>
     <button class="nav-btn" onclick="switchTab('vision', this)"><span class="ico">📸</span>Foto</button>
   </nav>
@@ -287,6 +410,8 @@
   <script>
     const MODEL = "gemini-3.5-flash-lite";
     let currentTargets = {};
+    let latestPlanText = "";
+    let latestAnamnesisSummary = "";
     let visImgData = null;
 
     function updateBadge() {
@@ -321,7 +446,6 @@
       const pal = Number(document.getElementById("p-pal").value) || 1.45;
       const goal = document.getElementById("p-goal").value;
 
-      // Mifflin-St Jeor
       const bmr = Math.round((10 * w) + (6.25 * h) - (5 * age) + (sex === "M" ? 5 : -161));
       const tdee = Math.round(bmr * pal);
 
@@ -407,27 +531,111 @@
 
     async function generateDietPlan() {
       computeNeeds();
+      const wake = document.getElementById("q-wake").value || "07:00";
+      const sleep = document.getElementById("q-sleep").value || "23:30";
+      const job = document.getElementById("q-job").value;
+      const lunch = document.getElementById("q-lunch").value;
+      const workout = document.getElementById("q-workout").value;
+      const water = document.getElementById("q-water").value;
+      const coffee = document.getElementById("q-coffee").value;
+      const alcohol = document.getElementById("q-alcohol").value;
+      const meals = document.getElementById("q-meals").value;
+      const cravings = document.getElementById("q-cravings").value;
+      const sleepq = document.getElementById("q-sleepq").value;
+      const gut = document.getElementById("q-gut").value;
       const planType = document.getElementById("plan-type").value;
       const notes = document.getElementById("plan-notes").value.trim();
+
       const btn = document.getElementById("plan-btn");
       const out = document.getElementById("plan-out");
-      const copyBtn = document.getElementById("copy-plan-btn");
-      btn.disabled = true; btn.textContent = "Elaborazione piano clinico..."; copyBtn.style.display = "none";
+      const pdfBtn = document.getElementById("pdf-plan-btn");
+      btn.disabled = true; btn.textContent = "Elaborazione piano clinico..."; pdfBtn.style.display = "none";
+
+      latestAnamnesisSummary = `Sveglia: ${wake} | Sonno: ${sleep} (${sleepq}) | Routine: ${job} | Pranzo: ${lunch} | Allenamento: ${workout} | Acqua attuale: ${water} | Caffeina: ${coffee} | Alcol/Dolci: ${alcohol} | Pasti abituali: ${meals} | Fame nervosa: ${cravings} | Alvo/Digestione: ${gut}`;
+
       try {
         const t = currentTargets;
-        const prompt = `Agisci come un Biologo Nutrizionista clinico esperto (riferimenti LARN e Dieta Mediterranea). Elabora uno schema professionale per il collega Nicola.\nDati paziente: ${t.name}, sesso ${t.sex}, ${t.age} anni, ${t.w} kg, ${t.h} cm, BMI ${t.bmi}, BMR ${t.bmr} kcal, TDEE ${t.tdee} kcal.\nTarget giornalieri esatti: ${t.targetKcal} kcal | Proteine: ${t.proG}g | Carboidrati: ${t.choG}g | Grassi: ${t.fatG}g | Fibra: ${t.fibG}g | Acqua: ${t.waterL} L.\nStruttura richiesta: "${planType}".\nNote/Preferenze: "${notes || "Nessuna restrizione particolare"}".\n\nRegole obbligatorie:\n- Indica TUTTE le grammature pesate a crudo e al netto degli scarti.\n- Riporta il bilancio kcal e macro accanto a ogni pasto.\n- Includi alla fine una TABELLA PRATICA DELLE SOSTITUZIONI ISOENERGETICHE (fonti glucidiche, fonti proteiche, fonti lipidiche) pronta da consegnare al paziente.`;
+        const prompt = `Agisci come un Biologo Nutrizionista clinico esperto (linee guida SINU / LARN e Dieta Mediterranea). Elabora uno schema professionale personalizzato per il collega Dott. Nicola.\n\nDATI ANTROPOMETRICI E FABBISOGNI:\nPaziente: ${t.name} | Sesso: ${t.sex} | Età: ${t.age} anni | Peso: ${t.w} kg | Altezza: ${t.h} cm | BMI: ${t.bmi}\nBMR: ${t.bmr} kcal | TDEE: ${t.tdee} kcal | Target Giornaliero: ${t.targetKcal} kcal\nMacro target: Proteine ${t.proG}g | Carboidrati ${t.choG}g | Grassi ${t.fatG}g | Fibra ${t.fibG}g | Idratazione target: ${t.waterL} L\n\nANAMNESI ALIMENTARE E STILE DI VITA:\n${latestAnamnesisSummary}\nPreferenze/Note cliniche: "${notes || "Nessuna restrizione particolare"}"\n\nStruttura richiesta: "${planType}".\n\nRegole obbligatorie:\n1. Calibra gli ORARI ESATTI dei pasti sull'orario di sveglia (${wake}), sonno (${sleep}), lavoro (${job}) e allenamento (${workout}).\n2. Adatta la praticità del pranzo a: "${lunch}" e inserisci strategie mirate per gestire "${cravings}", l'idratazione (${water} -> ${t.waterL}L), i caffè (${coffee}) e l'alvo (${gut}).\n3. Indica TUTTE le grammature pesate a crudo e al netto degli scarti con bilanciamento kcal/macro per pasto.\n4. Chiudi con una TABELLA DELLE SOSTITUZIONI ISOENERGETICHE (carboidrati, proteine, grassi) chiara per il paziente.\n5. Usa testo pulito senza simboli markdown complessi (niente cancelletti # o asterischi ** superflui) così risulta perfetto nella stampa PDF.`;
+
         const reply = await callGemini(prompt);
-        out.style.display = "block"; out.textContent = reply;
-        copyBtn.style.display = "block";
-      } catch (e) { out.style.display = "block"; out.textContent = "Errore: " + e.message; }
-      finally { btn.disabled = false; btn.textContent = "✨ Genera Piano Nutrizionale Professionale"; }
+        latestPlanText = reply;
+        out.style.display = "block";
+        out.textContent = reply;
+        pdfBtn.style.display = "block";
+      } catch (e) {
+        out.style.display = "block";
+        out.textContent = "Errore: " + e.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Elabora Piano Nutrizionale Clinico";
+      }
     }
 
-    function copyPlan() {
-      navigator.clipboard.writeText(document.getElementById("plan-out").textContent);
-      const b = document.getElementById("copy-plan-btn");
-      b.textContent = "✅ Piano Copiato negli Appunti!";
-      setTimeout(() => b.textContent = "📋 Copia Piano per Referto / Word", 2500);
+    function exportPlanToPDF() {
+      if (!latestPlanText) return;
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("Libreria PDF non ancora caricata, controlla la connessione internet e riprova.");
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const t = currentTargets;
+      const dateStr = new Date().toLocaleDateString("it-IT");
+
+      // Intestazione professionale verde clinico
+      doc.setFillColor(6, 40, 37);
+      doc.rect(0, 0, 210, 28, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.text("PIANO NUTRIZIONALE PERSONALIZZATO", 14, 13);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(153, 246, 228);
+      doc.text(`NutriPro Clinical Suite • Elaborato il ${dateStr}`, 14, 21);
+
+      // Riquadro dati paziente & target LARN
+      doc.setFillColor(240, 253, 250);
+      doc.setDrawColor(45, 212, 191);
+      doc.roundedRect(14, 33, 182, 24, 3, 3, "FD");
+      doc.setTextColor(15, 23, 42);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.text(`Paziente: ${t.name} (${t.sex}, ${t.age} anni)  |  Peso: ${t.w} kg  |  Altezza: ${t.h} cm  |  BMI: ${t.bmi}`, 18, 41);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.text(`Target: ${t.targetKcal} kcal/die   •   Proteine: ${t.proG}g   •   Carboidrati: ${t.choG}g   •   Grassi: ${t.fatG}g   •   Fibra: ${t.fibG}g   •   Acqua: ${t.waterL} L`, 18, 50);
+
+      // Corpo del piano nutrizionale impaginato automaticamente su più pagine A4
+      doc.setTextColor(30, 41, 59);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+
+      const cleanText = latestPlanText.replace(/\*\*/g, "").replace(/###?/g, "");
+      const lines = doc.splitTextToSize(cleanText, 182);
+      let y = 66;
+      const pageHeight = 280;
+
+      for (let i = 0; i < lines.length; i++) {
+        if (y > pageHeight) {
+          doc.addPage();
+          y = 18;
+        }
+        doc.text(lines[i], 14, y);
+        y += 5.2;
+      }
+
+      // Piè di pagina con numerazione
+      const totalPages = doc.internal.getNumberOfPages();
+      for (let p = 1; p <= totalPages; p++) {
+        doc.setPage(p);
+        doc.setFontSize(8);
+        doc.setTextColor(100, 116, 139);
+        doc.text(`Documento ad uso nutrizionale — Paziente: ${t.name} — Pagina ${p} di ${totalPages}`, 14, 291);
+      }
+
+      const safeName = (t.name || "Paziente").replace(/[^a-zA-Z0-9_-]/g, "_");
+      doc.save(`Piano_Nutrizionale_${safeName}_${dateStr.replace(/\//g, "-")}.pdf`);
     }
 
     async function searchFoodDB() {
@@ -460,7 +668,7 @@
           const ns = p.nutriscore_grade ? ` • Nutri-Score ${p.nutriscore_grade.toUpperCase()}` : "";
           return `<div class="food-item">
             <div class="food-title">${p.product_name || q} (${grams}g)${ns}</div>
-            <div>🔥 <strong>${kcal} kcal</strong> | 🥩 Pro: <strong>${pro}g</strong> | 🌾 Cho: <strong>${cho}g</strong> (zucch. ${sug}g) | 🥑 Grassi: <strong>${fat}g</strong> | 🌿 Fibra: ${fib}g</div>
+            <div>🔥 <strong>${kcal} kcal</strong> | 🥩 Pro: <strong>${pro}g</strong> | 🌾 Cho: <strong>${cho}g</strong> (zucch. ${sug}g) | 🥑 Grassi: <strong>${fat}g</strong> | 🌿 Fibra: <strong>${fib}g</strong></div>
           </div>`;
         }).join("");
       } catch (e) {

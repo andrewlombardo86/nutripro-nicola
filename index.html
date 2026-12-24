@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#062825" />
   <title>NutriPro Nicola — Clinical Nutrition Suite</title>
   <link rel="manifest" href="manifest.json" />
-  <script src="https://cloudflare.com"></script>
   <style>
     :root {
       --bg: #062825; --surface: #0d3b36; --surface2: #15524b;
@@ -571,71 +570,120 @@
       }
     }
 
+    // Generatore binario PDF 1.4 100% autonomo (nessuna libreria esterna richiesta!)
+    function sanitizePdfText(str) {
+      return str
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^\x20-\x7E\n]/g, " ")
+        .replace(/\\/g, "\\\\")
+        .replace(/\(/g, "\\(")
+        .replace(/\)/g, "\\)");
+    }
+
+    function wrapLines(text, maxChars) {
+      const rawLines = text.split("\n");
+      const wrapped = [];
+      for (const line of rawLines) {
+        if (!line.trim()) { wrapped.push(""); continue; }
+        const words = line.split(/\s+/);
+        let cur = "";
+        for (const w of words) {
+          if ((cur + " " + w).trim().length <= maxChars) {
+            cur = (cur + " " + w).trim();
+          } else {
+            if (cur) wrapped.push(cur);
+            cur = w.length > maxChars ? w.slice(0, maxChars) : w;
+          }
+        }
+        if (cur) wrapped.push(cur);
+      }
+      return wrapped;
+    }
+
     function exportPlanToPDF() {
       if (!latestPlanText) return;
-      if (!window.jspdf || !window.jspdf.jsPDF) {
-        alert("Libreria PDF non ancora caricata, controlla la connessione internet e riprova.");
-        return;
-      }
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       const t = currentTargets;
       const dateStr = new Date().toLocaleDateString("it-IT");
 
-      // Intestazione professionale verde clinico
-      doc.setFillColor(6, 40, 37);
-      doc.rect(0, 0, 210, 28, "F");
-      doc.setTextColor(255, 255, 255);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(16);
-      doc.text("PIANO NUTRIZIONALE PERSONALIZZATO", 14, 13);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      doc.setTextColor(153, 246, 228);
-      doc.text(`NutriPro Clinical Suite • Elaborato il ${dateStr}`, 14, 21);
+      const headerBlock = [
+        "PIANO NUTRIZIONALE PERSONALIZZATO - NUTRIPRO NICOLA",
+        `Data elaborazione: ${dateStr}`,
+        "--------------------------------------------------------------------------------",
+        `Paziente: ${t.name} (${t.sex}, ${t.age} anni) | Peso: ${t.w} kg | Altezza: ${t.h} cm | BMI: ${t.bmi}`,
+        `Fabbisogni LARN: Target ${t.targetKcal} kcal | Pro: ${t.proG}g | Cho: ${t.choG}g | Grassi: ${t.fatG}g | Fibra: ${t.fibG}g | Acqua: ${t.waterL}L`,
+        "--------------------------------------------------------------------------------",
+        ""
+      ];
 
-      // Riquadro dati paziente & target LARN
-      doc.setFillColor(240, 253, 250);
-      doc.setDrawColor(45, 212, 191);
-      doc.roundedRect(14, 33, 182, 24, 3, 3, "FD");
-      doc.setTextColor(15, 23, 42);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(10);
-      doc.text(`Paziente: ${t.name} (${t.sex}, ${t.age} anni)  |  Peso: ${t.w} kg  |  Altezza: ${t.h} cm  |  BMI: ${t.bmi}`, 18, 41);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.text(`Target: ${t.targetKcal} kcal/die   •   Proteine: ${t.proG}g   •   Carboidrati: ${t.choG}g   •   Grassi: ${t.fatG}g   •   Fibra: ${t.fibG}g   •   Acqua: ${t.waterL} L`, 18, 50);
+      const cleanBody = latestPlanText.replace(/\*\*/g, "").replace(/###?/g, "");
+      const allLines = [...headerBlock, ...wrapLines(cleanBody, 88)];
 
-      // Corpo del piano nutrizionale impaginato automaticamente su più pagine A4
-      doc.setTextColor(30, 41, 59);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-
-      const cleanText = latestPlanText.replace(/\*\*/g, "").replace(/###?/g, "");
-      const lines = doc.splitTextToSize(cleanText, 182);
-      let y = 66;
-      const pageHeight = 280;
-
-      for (let i = 0; i < lines.length; i++) {
-        if (y > pageHeight) {
-          doc.addPage();
-          y = 18;
-        }
-        doc.text(lines[i], 14, y);
-        y += 5.2;
+      const linesPerPage = 52;
+      const pages = [];
+      for (let i = 0; i < allLines.length; i += linesPerPage) {
+        pages.push(allLines.slice(i, i + linesPerPage));
       }
+      if (!pages.length) pages.push(["Piano vuoto"]);
 
-      // Piè di pagina con numerazione
-      const totalPages = doc.internal.getNumberOfPages();
-      for (let p = 1; p <= totalPages; p++) {
-        doc.setPage(p);
-        doc.setFontSize(8);
-        doc.setTextColor(100, 116, 139);
-        doc.text(`Documento ad uso nutrizionale — Paziente: ${t.name} — Pagina ${p} di ${totalPages}`, 14, 291);
+      // Costruzione struttura PDF 1.4 standard A4 (595 x 842 pt)
+      let pdf = "%PDF-1.4\n";
+      const offsets = [0];
+      const addObj = content => {
+        offsets.push(pdf.length);
+        pdf += `${offsets.length - 1} 0 obj\n${content}\nendobj\n`;
+        return offsets.length - 1;
+      };
+
+      const catalogId = addObj("<< /Type /Catalog /Pages 2 0 R >>");
+      const pagesId = addObj("<< /Type /Pages /Kids [] /Count 0 >>"); // placeholder
+      const fontRegularId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+      const fontBoldId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+
+      const pageIds = [];
+      pages.forEach((pLines, pIdx) => {
+        let stream = "BT\n/F2 11 Tf\n42 795 Td\n";
+        pLines.forEach((ln, idx) => {
+          const safe = sanitizePdfText(ln);
+          if (pIdx === 0 && idx === 0) {
+            stream += `/F2 13 Tf\n(${safe}) Tj\n0 -18 Td\n/F1 9.5 Tf\n`;
+          } else if (pIdx === 0 && (idx === 3 || idx === 4)) {
+            stream += `/F2 9.5 Tf\n(${safe}) Tj\n0 -14 Td\n/F1 9.5 Tf\n`;
+          } else {
+            stream += `(${safe}) Tj\n0 -13.8 Td\n`;
+          }
+        });
+        stream += `0 -10 Td\n/F1 8 Tf\n(Documento Nutrizionale - Pagina ${pIdx + 1} di ${pages.length}) Tj\nET`;
+
+        const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+        const pageId = addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+        pageIds.push(pageId);
+      });
+
+      // Aggiorna oggetto Pages con gli ID reali delle pagine
+      const kidsStr = pageIds.map(id => `${id} 0 R`).join(" ");
+      const newPagesObj = `2 0 obj\n<< /Type /Pages /Kids [${kidsStr}] /Count ${pageIds.length} >>\nendobj\n`;
+      const oldPagesStart = offsets[pagesId];
+      const oldPagesEnd = pdf.indexOf("endobj\n", oldPagesStart) + 7;
+      const diff = newPagesObj.length - (oldPagesEnd - oldPagesStart);
+      pdf = pdf.slice(0, oldPagesStart) + newPagesObj + pdf.slice(oldPagesEnd);
+      for (let i = pagesId + 1; i < offsets.length; i++) offsets[i] += diff;
+
+      const xrefPos = pdf.length;
+      pdf += `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+      for (let i = 1; i < offsets.length; i++) {
+        pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
       }
+      pdf += `trailer\n<< /Size ${offsets.length} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
 
+      const bytes = new Uint8Array(pdf.length);
+      for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xFF;
+
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
       const safeName = (t.name || "Paziente").replace(/[^a-zA-Z0-9_-]/g, "_");
-      doc.save(`Piano_Nutrizionale_${safeName}_${dateStr.replace(/\//g, "-")}.pdf`);
+      a.download = `Piano_Nutrizionale_${safeName}_${dateStr.replace(/\//g, "-")}.pdf`;
+      a.click();
     }
 
     async function searchFoodDB() {

@@ -1,6 +1,6 @@
 {
-  "name": "NutriPro — Dr. Nicola Terranova",
-  "short_name": "Dr. Terranova",
+  "name": "NutriLab LM-61 — Scheda Supervisione",
+  "short_name": "NutriLab LM-61",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

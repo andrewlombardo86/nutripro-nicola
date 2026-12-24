@@ -145,7 +145,6 @@
       ⚠️ <strong>USO DIDATTICO & SUPERVISIONE (Studente LM-61):</strong> Questo strumento genera bozze di studio anonimizzate (Reg. UE 2016/679). <strong>Non costituisce prescrizione né piano clinico validato</strong> finché non è revisionato e firmato da un professionista abilitato in coordinamento col medico prescrittore.
     </div>
 
-    <!-- TAB 1: ANTROPOMETRIA, STORIA PESO & FOGLIO RICALCOLO LARN -->
     <section id="tab-calc" class="tab-panel active">
       <div class="card">
         <h2>📊 Sez. 2 & 9 — Antropometria & Foglio di Ricalcolo</h2>
@@ -238,7 +237,6 @@
       </div>
     </section>
 
-    <!-- TAB 2: ANAMNESI CLINICA, FARMACI, STILE DI VITA & BOZZA PER SUPERVISIONE -->
     <section id="tab-plan" class="tab-panel">
       <div class="card">
         <h2>📋 Sez. 3-8 & 10-14 — Anamnesi Clinica, Farmaci & Ricalcolo</h2>
@@ -349,7 +347,6 @@
       </div>
     </section>
 
-    <!-- TAB 3: BANCA DATI ALIMENTI -->
     <section id="tab-db" class="tab-panel">
       <div class="card">
         <h2>🔍 Verifica Etichette & Valori Nutrizionali</h2>
@@ -371,7 +368,6 @@
       </div>
     </section>
 
-    <!-- TAB 4: ANALISI ETICHETTE CON FOTO -->
     <section id="tab-vision" class="tab-panel">
       <div class="card">
         <h2>📸 Verifica Etichetta Nutrizionale da Foto</h2>
@@ -471,7 +467,6 @@
       const bmiVal = w / ((h / 100) * (h / 100));
       const bmi = bmiVal.toFixed(1);
 
-      // Peso ideale (Devine) e Peso Aggiustato in caso di BMI >= 30 per evitare sovrastime proteiche
       const ibw = (sex === "M" ? 50 : 45.5) + 0.91 * Math.max(0, h - 152.4);
       const useAdjusted = bmiVal >= 30;
       const refWeight = useAdjusted ? Math.round((ibw + 0.25 * (w - ibw)) * 10) / 10 : w;
@@ -824,4 +819,21 @@
     async function analyzeNutritionPhoto() {
       if (!visImgData) return;
       const btn = document.getElementById("vis-btn");
-      const out = document.getElementById("vis-out
+      const out = document.getElementById("vis-out");
+      const notes = scrubPII(document.getElementById("vis-notes").value.trim(), currentTargets.code);
+      btn.disabled = true; btn.textContent = "Audit etichetta in corso...";
+      try {
+        const prompt = "Sei un docente di Scienze della Nutrizione Umana (LM-61). Analizza questa tabella nutrizionale reale secondo i criteri LARN V rev. e Linee Guida CREA 2018. Quesito: \"" + (notes || "audit bromatologico") + "\". Riporta: 1) Valori per 100g e porzione standard CREA, 2) Controllo grassi saturi (<10% kcal), zuccheri semplici e sodio/sale, 3) Eventuali criticita da segnalare nella scheda di ricalcolo.";
+        const reply = await callGemini(prompt, visImgData);
+        out.style.display = "block"; out.textContent = reply;
+      } catch (e) { out.style.display = "block"; out.textContent = "Errore: " + e.message; }
+      finally { btn.disabled = false; btn.textContent = "🧠 Analizza Etichetta"; }
+    }
+
+    updateBadge();
+    computeNeeds();
+    renderPatients();
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function() {});
+  </script>
+</body>
+</html>

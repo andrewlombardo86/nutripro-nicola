@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#062825" />
+  <title>NutriPro Nicola — Clinical Nutrition Suite</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #062825; --surface: #0d3b36; --surface2: #15524b;
+      --text: #f0fdf4; --muted: #99f6e4; --accent: #2dd4bf;
+      --gold: #fbbf24; --success: #34d399; --danger: #fb7185;
+      --border: rgba(45, 212, 191, 0.22);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #062825 0%, #09332f 100%);
+      color: var(--text); padding-bottom: 86px; line-height: 1.45;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20; background: rgba(6, 40, 37, 0.95);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+      padding: 13px 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { font-weight: 800; font-size: 1.06rem; }
+    .brand span { background: linear-gradient(135deg, var(--accent), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .sub-brand { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .btn-icon {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 11px; font-size: 0.82rem; cursor: pointer; font-weight: 600;
+    }
+    .btn-icon.ok { border-color: var(--success); color: var(--success); }
+    main { padding: 14px; max-width: 720px; margin: 0 auto; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 15px; margin-bottom: 14px;
+    }
+    h2 { margin: 0 0 6px; font-size: 1.12rem; }
+    p.sub { margin: 0 0 12px; color: #ccfbf1; font-size: 0.84rem; opacity: 0.88; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    select, textarea, input[type="text"], input[type="number"], input[type="password"] {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; font-size: 0.94rem; font-family: inherit; margin-bottom: 10px;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .kpi-lbl { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.12rem; font-weight: 800; color: var(--gold); margin-top: 2px; }
+    .macro-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; text-align: center;
+    }
+    .macro-pill { background: var(--surface2); border-radius: 10px; padding: 8px 4px; font-size: 0.78rem; }
+    .macro-pill strong { display: block; font-size: 0.98rem; color: #fff; }
+    .btn-primary {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--gold));
+      color: #062825; font-weight: 800; font-size: 0.96rem; cursor: pointer; margin-bottom: 8px;
+    }
+    .btn-secondary {
+      width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface2); color: var(--text); font-weight: 700; font-size: 0.88rem; cursor: pointer; margin-bottom: 8px;
+    }
+    .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.5; }
+    .out-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-top: 10px; white-space: pre-wrap; font-size: 0.91rem; display: none;
+    }
+    .food-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 13px; margin-bottom: 8px; font-size: 0.86rem;
+    }
+    .food-title { font-weight: 700; color: var(--accent); font-size: 0.94rem; margin-bottom: 4px; }
+    .native-file-box {
+      background: var(--bg); border: 1.5px dashed var(--accent); border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    }
+    .native-file-box input[type="file"] { width: 100%; color: var(--text); font-size: 0.9rem; }
+    .patient-chip {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg); padding: 9px 12px; border-radius: 10px; margin-bottom: 6px; font-size: 0.85rem;
+    }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(6, 40, 37, 0.98); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 2px;
+    }
+    .nav-btn {
+      background: none; border: none; color: #5eead4; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; font-size: 0.72rem; font-weight: 700; cursor: pointer; padding: 4px;
+    }
+    .nav-btn .ico { font-size: 1.2rem; }
+    .nav-btn.active { color: var(--gold); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; width: 100%; max-width: 420px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">🥗 <span>NutriPro Nicola</span></div>
+      <span class="sub-brand">Clinical Nutrition & Dietetics Suite</span>
+    </div>
+    <button id="apiBtn" class="btn-icon" onclick="openModal()">⚙️ IA</button>
+  </header>
+
+  <main>
+    <!-- TAB 1: ANTROPOMETRIA & FABBISOGNI -->
+    <section id="tab-calc" class="tab-panel active">
+      <div class="card">
+        <h2>📊 Valutazione Antropometrica & LARN</h2>
+        <p class="sub">Calcola BMR (Mifflin-St Jeor), TDEE, BMI, WHR, fabbisogno idrico e ripartizione macro personalizzata.</p>
+
+        <div class="row2">
+          <div>
+            <label>Nome / Sigla Paziente</label>
+            <input id="p-name" type="text" placeholder="Es. Marco R." />
+          </div>
+          <div>
+            <label>Sesso Biologico</label>
+            <select id="p-sex" onchange="computeNeeds()">
+              <option value="M">Maschio</option>
+              <option value="F">Femmina</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row3">
+          <div>
+            <label>Età (anni)</label>
+            <input id="p-age" type="number" value="35" min="14" max="100" oninput="computeNeeds()" />
+          </div>
+          <div>
+            <label>Peso (kg)</label>
+            <input id="p-weight" type="number" value="78" step="0.1" oninput="computeNeeds()" />
+          </div>
+          <div>
+            <label>Altezza (cm)</label>
+            <input id="p-height" type="number" value="176" oninput="computeNeeds()" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label>Vita (cm) - opz.</label>
+            <input id="p-waist" type="number" placeholder="Es. 86" oninput="computeNeeds()" />
+          </div>
+          <div>
+            <label>Fianchi (cm) - opz.</label>
+            <input id="p-hip" type="number" placeholder="Es. 98" oninput="computeNeeds()" />
+          </div>
+        </div>
+
+        <label>Livello Attività Fisica (LAF / PAL)</label>
+        <select id="p-pal" onchange="computeNeeds()">
+          <option value="1.25">1.25 — Sedentario (lavoro d'ufficio, no sport)</option>
+          <option value="1.45" selected>1.45 — Leggermente attivo (camminate / 1-2 allenamenti)</option>
+          <option value="1.65">1.65 — Moderatamente attivo (sport 3-4 volte/sett.)</option>
+          <option value="1.85">1.85 — Molto attivo (lavoro fisico o sport 5-6 volte/sett.)</option>
+        </select>
+
+        <label>Protocollo / Obiettivo Clinico</label>
+        <select id="p-goal" onchange="computeNeeds()">
+          <option value="med">Mantenimento — Dieta Mediterranea Bilanciata (LARN)</option>
+          <option value="cut">Dimagrimento / Ricomposizione (-18% kcal, quota proteica alta)</option>
+          <option value="bulk">Ipertrofia / Performance Sportiva (+12% kcal)</option>
+          <option value="glyc">Controllo Glicemico / Insulino-Resistenza (Low-GI, fibre alte)</option>
+        </select>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-lbl">BMR (Basale)</div><div class="kpi-val" id="res-bmr">-- kcal</div></div>
+          <div class="kpi"><div class="kpi-lbl">TDEE Reale</div><div class="kpi-val" id="res-tdee">-- kcal</div></div>
+          <div class="kpi"><div class="kpi-lbl">Target Piano</div><div class="kpi-val" id="res-target">-- kcal</div></div>
+          <div class="kpi"><div class="kpi-lbl">BMI & Idratazione</div><div class="kpi-val" id="res-bmi">--</div></div>
+        </div>
+
+        <div class="macro-bar">
+          <div class="macro-pill">Proteine<strong id="m-pro">-- g</strong></div>
+          <div class="macro-pill">Carboidrati<strong id="m-cho">-- g</strong></div>
+          <div class="macro-pill">Grassi<strong id="m-fat">-- g</strong></div>
+          <div class="macro-pill">Fibra LARN<strong id="m-fib">-- g</strong></div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <button class="btn-secondary" onclick="savePatient()">💾 Salva Profilo in Rubrica Locale</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🗂️ Rubrica Pazienti Salvati</h2>
+        <div id="patient-list"><p class="sub" style="margin:0;">Nessun profilo salvato.</p></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: GENERATORE PIANI ALIMENTARI -->
+    <section id="tab-plan" class="tab-panel">
+      <div class="card">
+        <h2>🍽️ Elaborazione Piano Nutrizionale IA</h2>
+        <p class="sub">Genera uno schema alimentare pesato a crudo calibrato sui macro appena calcolati, con tabella sostituzioni per il paziente.</p>
+
+        <label>Struttura del Piano</label>
+        <select id="plan-type">
+          <option value="Schema giornaliero dettagliato su 5 pasti (Colazione, Spuntino, Pranzo, Merenda, Cena) + Tabella Sostituzioni">Giornata Tipo Completa + Tabella Equivalenze</option>
+          <option value="Menu settimanale su 7 giorni con grammature a crudo e lista della spesa">Settimanale 7 Giorni + Lista Spesa</option>
+          <option value="Schema pratico con pasti veloci / lunch-box da portare al lavoro">Pratico Fuori Casa / Lunch-Box Lavoro</option>
+        </select>
+
+        <label>Preferenze, Tradizione Siciliana, Intolleranze o Patologie</label>
+        <textarea id="plan-notes" placeholder="Es. Ama cucina mediterranea/siciliana, pranzo veloce fuori casa, intolleranza al lattosio, no pesce azzurro..."></textarea>
+
+        <button id="plan-btn" class="btn-primary" onclick="generateDietPlan()">✨ Genera Piano Nutrizionale Professionale</button>
+        <button id="copy-plan-btn" class="btn-secondary" style="display:none;" onclick="copyPlan()">📋 Copia Piano per Referto / Word</button>
+        <div id="plan-out" class="out-box"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BANCA DATI BROMATOLOGICA OPEN FOOD FACTS -->
+    <section id="tab-db" class="tab-panel">
+      <div class="card">
+        <h2>🔍 Banca Dati Alimenti & Etichette</h2>
+        <p class="sub">Interroga in tempo reale il database mondiale Open Food Facts (valori per 100g, macro, fibre, sale e Nutri-Score).</p>
+
+        <div class="row2">
+          <div>
+            <label>Alimento o Marca</label>
+            <input id="food-query" type="text" placeholder="Es. ricotta vaccina, avena, pasta..." onkeydown="if(event.key==='Enter')searchFoodDB()" />
+          </div>
+          <div>
+            <label>Porzione (grammi)</label>
+            <input id="food-grams" type="number" value="100" min="1" max="2000" />
+          </div>
+        </div>
+
+        <button id="food-btn" class="btn-primary" onclick="searchFoodDB()">🔎 Cerca nella Banca Dati</button>
+        <div id="food-results" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ANALISI ETICHETTE & DIARI CON FOTO -->
+    <section id="tab-vision" class="tab-panel">
+      <div class="card">
+        <h2>📸 Analisi Foto Etichette / Diario</h2>
+        <p class="sub">Carica la foto di una tabella nutrizionale, di un piatto o di un diario scritto dal paziente per stimare kcal e macro.</p>
+
+        <div class="native-file-box">
+          <div style="color:var(--accent);font-weight:700;font-size:0.9rem;margin-bottom:8px;" id="vis-name">📷 Seleziona Foto Etichetta o Pasto:</div>
+          <input id="vis-upload" type="file" accept="image/*" onchange="handleVisImg(this)" />
+        </div>
+
+        <label>Note per l'analisi (opzionale)</label>
+        <input id="vis-notes" type="text" placeholder="Es. Valuta indice glicemico e qualità degli ingredienti..." />
+
+        <button id="vis-btn" class="btn-primary" onclick="analyzeNutritionPhoto()" disabled>🧠 Analizza con IA Clinica</button>
+        <div id="vis-out" class="out-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('calc', this)"><span class="ico">📊</span>Calcoli</button>
+    <button class="nav-btn" onclick="switchTab('plan', this)"><span class="ico">🍽️</span>Piano IA</button>
+    <button class="nav-btn" onclick="switchTab('db', this)"><span class="ico">🔍</span>Alimenti</button>
+    <button class="nav-btn" onclick="switchTab('vision', this)"><span class="ico">📸</span>Foto</button>
+  </nav>
+
+  <div id="apiModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>⚙️ Chiave API Google Gemini</h2>
+      <p class="sub">Salvata localmente sul dispositivo per generare piani alimentari e analizzare foto.</p>
+      <input id="apiKeyInput" type="password" placeholder="Incolla chiave API..." />
+      <div class="row2">
+        <button class="btn-secondary" onclick="closeModal()">Chiudi</button>
+        <button class="btn-primary" onclick="saveKey()">Salva</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODEL = "gemini-3.5-flash-lite";
+    let currentTargets = {};
+    let visImgData = null;
+
+    function updateBadge() {
+      const k = localStorage.getItem("mindlab_api_key");
+      const b = document.getElementById("apiBtn");
+      if (k && k.trim().length > 10) { b.textContent = "✅ IA Attiva"; b.classList.add("ok"); }
+      else { b.textContent = "⚙️ IA"; b.classList.remove("ok"); }
+    }
+    function openModal() {
+      document.getElementById("apiKeyInput").value = localStorage.getItem("mindlab_api_key") || "";
+      document.getElementById("apiModal").classList.add("open");
+    }
+    function closeModal() { document.getElementById("apiModal").classList.remove("open"); }
+    function saveKey() {
+      localStorage.setItem("mindlab_api_key", document.getElementById("apiKeyInput").value.trim());
+      updateBadge(); closeModal();
+    }
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function computeNeeds() {
+      const sex = document.getElementById("p-sex").value;
+      const age = Number(document.getElementById("p-age").value) || 35;
+      const w = Number(document.getElementById("p-weight").value) || 70;
+      const h = Number(document.getElementById("p-height").value) || 170;
+      const waist = Number(document.getElementById("p-waist").value);
+      const hip = Number(document.getElementById("p-hip").value);
+      const pal = Number(document.getElementById("p-pal").value) || 1.45;
+      const goal = document.getElementById("p-goal").value;
+
+      // Mifflin-St Jeor
+      const bmr = Math.round((10 * w) + (6.25 * h) - (5 * age) + (sex === "M" ? 5 : -161));
+      const tdee = Math.round(bmr * pal);
+
+      let factor = 1.0, proPerKg = 1.2, fatPct = 0.28;
+      if (goal === "cut") { factor = 0.82; proPerKg = 1.7; fatPct = 0.26; }
+      else if (goal === "bulk") { factor = 1.12; proPerKg = 1.8; fatPct = 0.25; }
+      else if (goal === "glyc") { factor = 0.90; proPerKg = 1.5; fatPct = 0.32; }
+
+      const targetKcal = Math.max(1200, Math.round(tdee * factor));
+      const proG = Math.round(w * proPerKg);
+      const fatG = Math.round((targetKcal * fatPct) / 9);
+      const choG = Math.max(50, Math.round((targetKcal - (proG * 4) - (fatG * 9)) / 4));
+      const fibG = Math.round((targetKcal / 1000) * 14);
+      const bmi = (w / ((h / 100) ** 2)).toFixed(1);
+      const waterL = ((w * 32) / 1000).toFixed(1);
+      const whr = (waist && hip) ? ` • WHR ${(waist / hip).toFixed(2)}` : "";
+
+      document.getElementById("res-bmr").textContent = bmr + " kcal";
+      document.getElementById("res-tdee").textContent = tdee + " kcal";
+      document.getElementById("res-target").textContent = targetKcal + " kcal";
+      document.getElementById("res-bmi").textContent = `${bmi} • ${waterL}L${whr}`;
+
+      document.getElementById("m-pro").textContent = proG + " g";
+      document.getElementById("m-cho").textContent = choG + " g";
+      document.getElementById("m-fat").textContent = fatG + " g";
+      document.getElementById("m-fib").textContent = fibG + " g";
+
+      currentTargets = {
+        name: document.getElementById("p-name").value.trim() || "Paziente",
+        sex, age, w, h, pal, goal, bmr, tdee, targetKcal, proG, choG, fatG, fibG, bmi, waterL
+      };
+    }
+
+    function savePatient() {
+      computeNeeds();
+      const list = JSON.parse(localStorage.getItem("nutripro_patients") || "[]");
+      list.unshift({ ...currentTargets, savedAt: new Date().toLocaleDateString("it-IT") });
+      localStorage.setItem("nutripro_patients", JSON.stringify(list.slice(0, 25)));
+      renderPatients();
+    }
+
+    function loadPatient(idx) {
+      const list = JSON.parse(localStorage.getItem("nutripro_patients") || "[]");
+      const p = list[idx];
+      if (!p) return;
+      document.getElementById("p-name").value = p.name;
+      document.getElementById("p-sex").value = p.sex;
+      document.getElementById("p-age").value = p.age;
+      document.getElementById("p-weight").value = p.w;
+      document.getElementById("p-height").value = p.h;
+      document.getElementById("p-pal").value = p.pal;
+      document.getElementById("p-goal").value = p.goal;
+      computeNeeds();
+    }
+
+    function renderPatients() {
+      const list = JSON.parse(localStorage.getItem("nutripro_patients") || "[]");
+      const box = document.getElementById("patient-list");
+      if (!list.length) { box.innerHTML = '<p class="sub" style="margin:0;">Nessun profilo salvato.</p>'; return; }
+      box.innerHTML = list.map((p, i) =>
+        `<div class="patient-chip"><span><strong>${p.name}</strong> (${p.w}kg • ${p.targetKcal} kcal)</span><button class="btn-icon" onclick="loadPatient(${i})">Carica</button></div>`
+      ).join("");
+    }
+
+    async function callGemini(prompt, imgObj = null) {
+      const key = localStorage.getItem("mindlab_api_key");
+      if (!key) { openModal(); throw new Error("Inserisci prima la Chiave API."); }
+      const sub = "generative" + "language";
+      const host = "googleapis" + ".com";
+      const path = "/v1beta/models/" + MODEL + ":generateContent?key=";
+      const url = "https://" + sub + "." + host + path + encodeURIComponent(key);
+      const parts = [];
+      if (imgObj) parts.push({ inline_data: { mime_type: imgObj.mimeType, data: imgObj.data } });
+      parts.push({ text: prompt });
+      const res = await fetch(url, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts }] })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || "Errore API");
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || "Nessuna risposta.";
+    }
+
+    async function generateDietPlan() {
+      computeNeeds();
+      const planType = document.getElementById("plan-type").value;
+      const notes = document.getElementById("plan-notes").value.trim();
+      const btn = document.getElementById("plan-btn");
+      const out = document.getElementById("plan-out");
+      const copyBtn = document.getElementById("copy-plan-btn");
+      btn.disabled = true; btn.textContent = "Elaborazione piano clinico..."; copyBtn.style.display = "none";
+      try {
+        const t = currentTargets;
+        const prompt = `Agisci come un Biologo Nutrizionista clinico esperto (riferimenti LARN e Dieta Mediterranea). Elabora uno schema professionale per il collega Nicola.\nDati paziente: ${t.name}, sesso ${t.sex}, ${t.age} anni, ${t.w} kg, ${t.h} cm, BMI ${t.bmi}, BMR ${t.bmr} kcal, TDEE ${t.tdee} kcal.\nTarget giornalieri esatti: ${t.targetKcal} kcal | Proteine: ${t.proG}g | Carboidrati: ${t.choG}g | Grassi: ${t.fatG}g | Fibra: ${t.fibG}g | Acqua: ${t.waterL} L.\nStruttura richiesta: "${planType}".\nNote/Preferenze: "${notes || "Nessuna restrizione particolare"}".\n\nRegole obbligatorie:\n- Indica TUTTE le grammature pesate a crudo e al netto degli scarti.\n- Riporta il bilancio kcal e macro accanto a ogni pasto.\n- Includi alla fine una TABELLA PRATICA DELLE SOSTITUZIONI ISOENERGETICHE (fonti glucidiche, fonti proteiche, fonti lipidiche) pronta da consegnare al paziente.`;
+        const reply = await callGemini(prompt);
+        out.style.display = "block"; out.textContent = reply;
+        copyBtn.style.display = "block";
+      } catch (e) { out.style.display = "block"; out.textContent = "Errore: " + e.message; }
+      finally { btn.disabled = false; btn.textContent = "✨ Genera Piano Nutrizionale Professionale"; }
+    }
+
+    function copyPlan() {
+      navigator.clipboard.writeText(document.getElementById("plan-out").textContent);
+      const b = document.getElementById("copy-plan-btn");
+      b.textContent = "✅ Piano Copiato negli Appunti!";
+      setTimeout(() => b.textContent = "📋 Copia Piano per Referto / Word", 2500);
+    }
+
+    async function searchFoodDB() {
+      const q = document.getElementById("food-query").value.trim();
+      const grams = Number(document.getElementById("food-grams").value) || 100;
+      if (!q) return alert("Scrivi un alimento da cercare.");
+      const btn = document.getElementById("food-btn");
+      const box = document.getElementById("food-results");
+      btn.disabled = true; btn.textContent = "Interrogazione Open Food Facts...";
+      box.innerHTML = "";
+      try {
+        const offHost = "world.openfoodfacts" + ".org";
+        const u = "https://" + offHost + "/cgi/search.pl?search_terms=" + encodeURIComponent(q) + "&search_simple=1&action=process&json=1&page_size=6&lc=it";
+        const res = await fetch(u);
+        const data = await res.json();
+        const prods = (data.products || []).filter(p => p.nutriments && p.nutriments["energy-kcal_100g"] != null);
+        if (!prods.length) {
+          box.innerHTML = '<p class="sub">Nessun prodotto trovato con valori completi. Prova con un termine più generico.</p>';
+          return;
+        }
+        const f = grams / 100;
+        box.innerHTML = prods.map(p => {
+          const n = p.nutriments;
+          const kcal = Math.round((n["energy-kcal_100g"] || 0) * f);
+          const pro = ((n.proteins_100g || 0) * f).toFixed(1);
+          const cho = ((n.carbohydrates_100g || 0) * f).toFixed(1);
+          const sug = ((n.sugars_100g || 0) * f).toFixed(1);
+          const fat = ((n.fat_100g || 0) * f).toFixed(1);
+          const fib = ((n.fiber_100g || 0) * f).toFixed(1);
+          const ns = p.nutriscore_grade ? ` • Nutri-Score ${p.nutriscore_grade.toUpperCase()}` : "";
+          return `<div class="food-item">
+            <div class="food-title">${p.product_name || q} (${grams}g)${ns}</div>
+            <div>🔥 <strong>${kcal} kcal</strong> | 🥩 Pro: <strong>${pro}g</strong> | 🌾 Cho: <strong>${cho}g</strong> (zucch. ${sug}g) | 🥑 Grassi: <strong>${fat}g</strong> | 🌿 Fibra: ${fib}g</div>
+          </div>`;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = '<p class="sub">Errore connessione database alimenti.</p>';
+      } finally {
+        btn.disabled = false; btn.textContent = "🔎 Cerca nella Banca Dati";
+      }
+    }
+
+    function handleVisImg(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      document.getElementById("vis-name").textContent = "✅ Foto: " + f.name;
+      const r = new FileReader();
+      r.onload = e => {
+        visImgData = { mimeType: f.type || "image/jpeg", data: e.target.result.split(",")[1] };
+        document.getElementById("vis-btn").disabled = false;
+      };
+      r.readAsDataURL(f);
+    }
+
+    async function analyzeNutritionPhoto() {
+      if (!visImgData) return;
+      const btn = document.getElementById("vis-btn");
+      const out = document.getElementById("vis-out");
+      const notes = document.getElementById("vis-notes").value.trim();
+      btn.disabled = true; btn.textContent = "Analisi bromatologica in corso...";
+      try {
+        const prompt = `Sei un Biologo Nutrizionista clinico. Analizza questa foto (etichetta nutrizionale, lista ingredienti o diario alimentare). Note: "${notes || "nessuna"}". Fornisci una valutazione professionale in 4 punti: 1) Scomposizione kcal e macronutrienti stimati, 2) Qualità degli ingredienti / additivi / zuccheri nascosti, 3) Impatto glicemico e sazietà, 4) Consigli pratici d'inserimento in un piano alimentare.`;
+        const reply = await callGemini(prompt, visImgData);
+        out.style.display = "block"; out.textContent = reply;
+      } catch (e) { out.style.display = "block"; out.textContent = "Errore: " + e.message; }
+      finally { btn.disabled = false; btn.textContent = "🧠 Analizza con IA Clinica"; }
+    }
+
+    updateBadge();
+    computeNeeds();
+    renderPatients();
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  </script>
+</body>
+</html>

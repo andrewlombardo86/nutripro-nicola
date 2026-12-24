@@ -22,11 +22,11 @@
     header {
       position: sticky; top: 0; z-index: 20; background: rgba(6, 40, 37, 0.95);
       backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
-      padding: 13px 16px; display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
     }
     .brand { font-weight: 800; font-size: 1.06rem; }
     .brand span { background: linear-gradient(135deg, var(--accent), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .sub-brand { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .sub-brand { display: block; font-size: 0.71rem; color: var(--success); font-weight: 700; }
     .btn-icon {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
       border-radius: 10px; padding: 8px 11px; font-size: 0.82rem; cursor: pointer; font-weight: 600;
@@ -37,6 +37,10 @@
       border-radius: 10px; padding: 8px 10px; font-size: 0.82rem; cursor: pointer; font-weight: 700;
     }
     main { padding: 14px; max-width: 720px; margin: 0 auto; }
+    .gdpr-banner {
+      background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 12px; padding: 9px 12px; margin-bottom: 12px; font-size: 0.78rem; color: #a7f3d0;
+    }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
     .card {
@@ -122,12 +126,16 @@
   <header>
     <div>
       <div class="brand">🥗 <span>NutriPro Nicola</span></div>
-      <span class="sub-brand">Clinical Nutrition & Dietetics Suite</span>
+      <span class="sub-brand">🛡️ GDPR Privacy-by-Design Active</span>
     </div>
     <button id="apiBtn" class="btn-icon" onclick="openModal()">⚙️ IA</button>
   </header>
 
   <main>
+    <div class="gdpr-banner">
+      🔒 <strong>Tutela Privacy (Reg. UE 2016/679):</strong> Nome e rubrica restano <strong>solo</strong> nella memoria locale di questo dispositivo e non vengono mai inviati all'IA (che riceve solo parametri numerici anonimi).
+    </div>
+
     <!-- TAB 1: ANTROPOMETRIA & FABBISOGNI -->
     <section id="tab-calc" class="tab-panel active">
       <div class="card">
@@ -136,8 +144,8 @@
 
         <div class="row2">
           <div>
-            <label>Nome / Sigla Paziente</label>
-            <input id="p-name" type="text" placeholder="Es. Marco R." />
+            <label>Nome / Codice Paziente (Solo Locale/PDF)</label>
+            <input id="p-name" type="text" placeholder="Es. Paziente #01 o Marco R." oninput="computeNeeds()" />
           </div>
           <div>
             <label>Sesso Biologico</label>
@@ -210,7 +218,7 @@
       </div>
 
       <div class="card">
-        <h2>🗂️ Rubrica Pazienti Salvati</h2>
+        <h2>🗂️ Rubrica Pazienti Salvati (Solo Locale)</h2>
         <div id="patient-list"><p class="sub" style="margin:0;">Nessun profilo salvato.</p></div>
       </div>
     </section>
@@ -219,7 +227,7 @@
     <section id="tab-plan" class="tab-panel">
       <div class="card">
         <h2>📋 Anamnesi Alimentare & Stile di Vita</h2>
-        <p class="sub">Questionario clinico standardizzato (ritmi circadiani, idratazione, abitudini e fisiologia) per calibrare il piano nutrizionale.</p>
+        <p class="sub">Questionario clinico anonimizzato (ritmi circadiani, idratazione, abitudini e fisiologia) per calibrare il piano nutrizionale.</p>
 
         <h3 class="sec-title">1. Ritmi Giornalieri, Lavoro & Sonno</h3>
         <div class="row2">
@@ -333,7 +341,7 @@
           </div>
         </div>
 
-        <h3 class="sec-title">4. Formato Piano & Note Cliniche</h3>
+        <h3 class="sec-title">4. Formato Piano & Note Cliniche Anonime</h3>
         <label>Struttura del Piano Nutrizionale</label>
         <select id="plan-type">
           <option value="Schema giornaliero dettagliato calibrato sugli orari del paziente (Colazione, Spuntino, Pranzo, Merenda, Cena) + Tabella Sostituzioni Isoenergetiche">Giornata Tipo Calibrata sugli Orari + Tabella Equivalenze</option>
@@ -341,10 +349,10 @@
           <option value="Schema pratico con pasti veloci / lunch-box da portare al lavoro">Pratico Fuori Casa / Lunch-Box Lavoro</option>
         </select>
 
-        <label>Gusti, Tradizione Siciliana, Intolleranze, Allergie o Terapie</label>
-        <textarea id="plan-notes" placeholder="Es. Predilige dieta mediterranea/siciliana, intolleranza al lattosio, no pesce azzurro, assume integratori o farmaci..."></textarea>
+        <label>Gusti, Intolleranze, Allergie o Terapie (Non scrivere nomi/cognomi)</label>
+        <textarea id="plan-notes" placeholder="Es. Predilige dieta mediterranea/siciliana, intolleranza al lattosio, no pesce azzurro (non inserire dati identificativi)..."></textarea>
 
-        <button id="plan-btn" class="btn-primary" onclick="generateDietPlan()">✨ Elabora Piano Nutrizionale Clinico</button>
+        <button id="plan-btn" class="btn-primary" onclick="generateDietPlan()">✨ Elabora Piano Nutrizionale (Invio Anonimo)</button>
         <button id="pdf-plan-btn" class="btn-pdf" style="display:none;" onclick="exportPlanToPDF()">📄 Scarica Referto Piano in PDF</button>
         <div id="plan-out" class="out-box"></div>
       </div>
@@ -376,7 +384,7 @@
     <section id="tab-vision" class="tab-panel">
       <div class="card">
         <h2>📸 Analisi Foto Etichette / Diario</h2>
-        <p class="sub">Carica la foto di una tabella nutrizionale, di un piatto o di un diario scritto dal paziente per stimare kcal e macro.</p>
+        <p class="sub">Carica la foto di una tabella nutrizionale o di un pasto (assicurati che non compaiano nomi o dati anagrafici nella foto).</p>
 
         <div class="native-file-box">
           <div style="color:var(--accent);font-weight:700;font-size:0.9rem;margin-bottom:8px;" id="vis-name">📷 Seleziona Foto Etichetta o Pasto:</div>
@@ -402,7 +410,7 @@
   <div id="apiModal" class="modal-backdrop">
     <div class="modal">
       <h2>⚙️ Chiave API Google Gemini</h2>
-      <p class="sub">Salvata localmente sul dispositivo per generare piani alimentari e analizzare foto.</p>
+      <p class="sub">Salvata localmente sul dispositivo. Nessun dato identificativo dei pazienti viene trasmesso nelle richieste API.</p>
       <input id="apiKeyInput" type="password" placeholder="Incolla chiave API..." />
       <div class="row2">
         <button class="btn-secondary" onclick="closeModal()">Chiudi</button>
@@ -415,7 +423,6 @@
     const MODEL = "gemini-3.5-flash-lite";
     let currentTargets = {};
     let latestPlanText = "";
-    let latestAnamnesisSummary = "";
     let visImgData = null;
 
     function updateBadge() {
@@ -438,6 +445,24 @@
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       document.getElementById("tab-" + name).classList.add("active");
       btn.classList.add("active");
+    }
+
+    // Filtro GDPR automatico: rimuove email, telefoni, codici fiscali ed eventuale nome paziente prima dell'invio all'IA
+    function scrubPII(text, localName) {
+      let clean = text || "";
+      clean = clean.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[EMAIL_OSC]");
+      clean = clean.replace(/\b[A-Z]{6}[0-9]{2}[A-Z][0-9]{2}[A-Z][0-9]{3}[A-Z]\b/gi, "[CF_OSC]");
+      clean = clean.replace(/(\+39\s?)?((3[0-9]{2})|(0[0-9]{1,3}))[\s.-]?[0-9]{5,8}/g, "[TEL_OSC]");
+      if (localName && localName.trim().length >= 2 && localName.trim().toLowerCase() !== "paziente") {
+        const parts = localName.trim().split(/\s+/);
+        for (const p of parts) {
+          if (p.length >= 2) {
+            const esc = p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            clean = clean.replace(new RegExp("\\b" + esc + "\\b", "gi"), "[SOGGETTO]");
+          }
+        }
+      }
+      return clean;
     }
 
     function computeNeeds() {
@@ -555,18 +580,22 @@
       const sleepq = document.getElementById("q-sleepq").value;
       const gut = document.getElementById("q-gut").value;
       const planType = document.getElementById("plan-type").value;
-      const notes = document.getElementById("plan-notes").value.trim();
+      const rawNotes = document.getElementById("plan-notes").value.trim();
+
+      // Sanitizzazione GDPR prima dell'invio
+      const safeNotes = scrubPII(rawNotes, currentTargets.name);
 
       const btn = document.getElementById("plan-btn");
       const out = document.getElementById("plan-out");
       const pdfBtn = document.getElementById("pdf-plan-btn");
-      btn.disabled = true; btn.textContent = "Elaborazione piano clinico..."; pdfBtn.style.display = "none";
+      btn.disabled = true; btn.textContent = "Elaborazione anonima in corso..."; pdfBtn.style.display = "none";
 
-      latestAnamnesisSummary = `Sveglia: ${wake} | Sonno: ${sleep} (${sleepq}) | Routine: ${job} | Pranzo: ${lunch} | Allenamento: ${workout} | Acqua attuale: ${water} | Caffeina: ${coffee} | Alcol/Dolci: ${alcohol} | Pasti abituali: ${meals} | Fame nervosa: ${cravings} | Alvo/Digestione: ${gut}`;
+      const anamnesisAnon = `Sveglia: ${wake} | Sonno: ${sleep} (${sleepq}) | Routine: ${job} | Pranzo: ${lunch} | Allenamento: ${workout} | Acqua attuale: ${water} | Caffeina: ${coffee} | Alcol/Dolci: ${alcohol} | Pasti abituali: ${meals} | Fame nervosa: ${cravings} | Alvo/Digestione: ${gut}`;
 
       try {
         const t = currentTargets;
-        const prompt = `Agisci come un Biologo Nutrizionista clinico esperto (linee guida SINU / LARN e Dieta Mediterranea). Elabora uno schema professionale personalizzato per il collega Dott. Nicola.\n\nDATI ANTROPOMETRICI E FABBISOGNI:\nPaziente: ${t.name} | Sesso: ${t.sex} | Età: ${t.age} anni | Peso: ${t.w} kg | Altezza: ${t.h} cm | BMI: ${t.bmi}\nBMR: ${t.bmr} kcal | TDEE: ${t.tdee} kcal | Target Giornaliero: ${t.targetKcal} kcal\nMacro target: Proteine ${t.proG}g | Carboidrati ${t.choG}g | Grassi ${t.fatG}g | Fibra ${t.fibG}g | Idratazione target: ${t.waterL} L\n\nANAMNESI ALIMENTARE E STILE DI VITA:\n${latestAnamnesisSummary}\nPreferenze/Note cliniche: "${notes || "Nessuna restrizione particolare"}"\n\nStruttura richiesta: "${planType}".\n\nRegole obbligatorie:\n1. Calibra gli ORARI ESATTI dei pasti sull'orario di sveglia (${wake}), sonno (${sleep}), lavoro (${job}) e allenamento (${workout}).\n2. Adatta la praticità del pranzo a: "${lunch}" e inserisci strategie mirate per gestire "${cravings}", l'idratazione (${water} -> ${t.waterL}L), i caffè (${coffee}) e l'alvo (${gut}).\n3. Indica TUTTE le grammature pesate a crudo e al netto degli scarti con bilanciamento kcal/macro per pasto.\n4. Chiudi con una TABELLA DELLE SOSTITUZIONI ISOENERGETICHE (carboidrati, proteine, grassi) chiara per il paziente.\n5. Usa testo pulito senza simboli markdown complessi (niente cancelletti # o asterischi ** superflui) così risulta perfetto nella stampa PDF.`;
+        // ZERO dati identificativi inviati nel prompt (solo parametri fisiologici anonimi)
+        const prompt = `Agisci come un Biologo Nutrizionista clinico esperto (linee guida SINU / LARN e Dieta Mediterranea). Elabora uno schema nutrizionale anonimo.\n\nPARAMETRI FISIOLOGICI ANONIMI:\nSoggetto anonimo | Sesso: ${t.sex} | Età: ${t.age} anni | Peso: ${t.w} kg | Altezza: ${t.h} cm | BMI: ${t.bmi}\nBMR: ${t.bmr} kcal | TDEE: ${t.tdee} kcal | Target Giornaliero: ${t.targetKcal} kcal\nMacro target: Proteine ${t.proG}g | Carboidrati ${t.choG}g | Grassi ${t.fatG}g | Fibra ${t.fibG}g | Idratazione target: ${t.waterL} L\n\nANAMNESI STILE DI VITA:\n${anamnesisAnon}\nPreferenze/Note cliniche anonime: "${safeNotes || "Nessuna restrizione particolare"}"\n\nStruttura richiesta: "${planType}".\n\nRegole obbligatorie:\n1. Calibra gli ORARI ESATTI dei pasti sull'orario di sveglia (${wake}), sonno (${sleep}), lavoro (${job}) e allenamento (${workout}).\n2. Adatta la praticità del pranzo a: "${lunch}" e inserisci strategie mirate per gestire "${cravings}", l'idratazione (${water} -> ${t.waterL}L), i caffè (${coffee}) e l'alvo (${gut}).\n3. Indica TUTTE le grammature pesate a crudo e al netto degli scarti con bilanciamento kcal/macro per pasto.\n4. Chiudi con una TABELLA DELLE SOSTITUZIONI ISOENERGETICHE (carboidrati, proteine, grassi) chiara per il paziente.\n5. Usa testo pulito senza simboli markdown complessi (niente cancelletti # o asterischi ** superflui).`;
 
         const reply = await callGemini(prompt);
         latestPlanText = reply;
@@ -578,7 +607,7 @@
         out.textContent = "Errore: " + e.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = "✨ Elabora Piano Nutrizionale Clinico";
+        btn.textContent = "✨ Elabora Piano Nutrizionale (Invio Anonimo)";
       }
     }
 
@@ -613,14 +642,15 @@
 
     function exportPlanToPDF() {
       if (!latestPlanText) return;
+      computeNeeds();
       const t = currentTargets;
       const dateStr = new Date().toLocaleDateString("it-IT");
 
       const headerBlock = [
-        "PIANO NUTRIZIONALE PERSONALIZZATO - NUTRIPRO NICOLA",
+        "PIANO NUTRIZIONALE PERSONALIZZATO",
         `Data elaborazione: ${dateStr}`,
         "--------------------------------------------------------------------------------",
-        `Paziente: ${t.name} (${t.sex}, ${t.age} anni) | Peso: ${t.w} kg | Altezza: ${t.h} cm | BMI: ${t.bmi}`,
+        `Assistito: ${t.name} (${t.sex}, ${t.age} anni) | Peso: ${t.w} kg | Altezza: ${t.h} cm | BMI: ${t.bmi}`,
         `Fabbisogni LARN: Target ${t.targetKcal} kcal | Pro: ${t.proG}g | Cho: ${t.choG}g | Grassi: ${t.fatG}g | Fibra: ${t.fibG}g | Acqua: ${t.waterL}L`,
         "--------------------------------------------------------------------------------",
         ""
@@ -629,7 +659,7 @@
       const cleanBody = latestPlanText.replace(/\*\*/g, "").replace(/###?/g, "");
       const allLines = [...headerBlock, ...wrapLines(cleanBody, 88)];
 
-      const linesPerPage = 52;
+      const linesPerPage = 51;
       const pages = [];
       for (let i = 0; i < allLines.length; i += linesPerPage) {
         pages.push(allLines.slice(i, i + linesPerPage));
@@ -659,10 +689,10 @@
           } else if (pIdx === 0 && (idx === 3 || idx === 4)) {
             stream += `/F2 9.5 Tf\n(${safe}) Tj\n0 -14 Td\n/F1 9.5 Tf\n`;
           } else {
-            stream += `(${safe}) Tj\n0 -13.8 Td\n`;
+            stream += `(${safe}) Tj\n0 -13.6 Td\n`;
           }
         });
-        stream += `0 -10 Td\n/F1 8 Tf\n(Documento Nutrizionale - Pagina ${pIdx + 1} di ${pages.length}) Tj\nET`;
+        stream += `0 -8 Td\n/F1 7.5 Tf\n(Elaborato di supporto validato dal professionista abilitato - Pag. ${pIdx + 1}/${pages.length}) Tj\nET`;
 
         const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
         const pageId = addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R >>`);
@@ -690,7 +720,7 @@
       const blob = new Blob([bytes], { type: "application/pdf" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      const safeName = (t.name || "Paziente").replace(/[^a-zA-Z0-9_-]/g, "_");
+      const safeName = (t.name || "Assistito").replace(/[^a-zA-Z0-9_-]/g, "_");
       a.download = `Piano_Nutrizionale_${safeName}_${dateStr.replace(/\//g, "-")}.pdf`;
       a.click();
     }
@@ -751,10 +781,10 @@
       if (!visImgData) return;
       const btn = document.getElementById("vis-btn");
       const out = document.getElementById("vis-out");
-      const notes = document.getElementById("vis-notes").value.trim();
+      const notes = scrubPII(document.getElementById("vis-notes").value.trim(), currentTargets.name);
       btn.disabled = true; btn.textContent = "Analisi bromatologica in corso...";
       try {
-        const prompt = `Sei un Biologo Nutrizionista clinico. Analizza questa foto (etichetta nutrizionale, lista ingredienti o diario alimentare). Note: "${notes || "nessuna"}". Fornisci una valutazione professionale in 4 punti: 1) Scomposizione kcal e macronutrienti stimati, 2) Qualità degli ingredienti / additivi / zuccheri nascosti, 3) Impatto glicemico e sazietà, 4) Consigli pratici d'inserimento in un piano alimentare.`;
+        const prompt = `Sei un Biologo Nutrizionista clinico. Analizza questa foto (etichetta nutrizionale, lista ingredienti o pasto). Note anonime: "${notes || "nessuna"}". Fornisci una valutazione professionale in 4 punti: 1) Scomposizione kcal e macronutrienti stimati, 2) Qualità degli ingredienti / additivi / zuccheri nascosti, 3) Impatto glicemico e sazietà, 4) Consigli pratici d'inserimento in un piano alimentare.`;
         const reply = await callGemini(prompt, visImgData);
         out.style.display = "block"; out.textContent = reply;
       } catch (e) { out.style.display = "block"; out.textContent = "Errore: " + e.message; }

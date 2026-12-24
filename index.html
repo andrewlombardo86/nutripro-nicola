@@ -32,6 +32,10 @@
       border-radius: 10px; padding: 8px 11px; font-size: 0.82rem; cursor: pointer; font-weight: 600;
     }
     .btn-icon.ok { border-color: var(--success); color: var(--success); }
+    .btn-del {
+      background: rgba(251, 113, 133, 0.14); color: var(--danger); border: 1px solid rgba(251, 113, 133, 0.35);
+      border-radius: 10px; padding: 8px 10px; font-size: 0.82rem; cursor: pointer; font-weight: 700;
+    }
     main { padding: 14px; max-width: 720px; margin: 0 auto; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
@@ -91,9 +95,10 @@
     }
     .native-file-box input[type="file"] { width: 100%; color: var(--text); font-size: 0.9rem; }
     .patient-chip {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
       background: var(--bg); padding: 9px 12px; border-radius: 10px; margin-bottom: 6px; font-size: 0.85rem;
     }
+    .patient-actions { display: flex; gap: 6px; flex-shrink: 0; }
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
       background: rgba(6, 40, 37, 0.98); border-top: 1px solid var(--border);
@@ -500,12 +505,19 @@
       computeNeeds();
     }
 
+    function deletePatient(idx) {
+      const list = JSON.parse(localStorage.getItem("nutripro_patients") || "[]");
+      list.splice(idx, 1);
+      localStorage.setItem("nutripro_patients", JSON.stringify(list));
+      renderPatients();
+    }
+
     function renderPatients() {
       const list = JSON.parse(localStorage.getItem("nutripro_patients") || "[]");
       const box = document.getElementById("patient-list");
       if (!list.length) { box.innerHTML = '<p class="sub" style="margin:0;">Nessun profilo salvato.</p>'; return; }
       box.innerHTML = list.map((p, i) =>
-        `<div class="patient-chip"><span><strong>${p.name}</strong> (${p.w}kg • ${p.targetKcal} kcal)</span><button class="btn-icon" onclick="loadPatient(${i})">Carica</button></div>`
+        `<div class="patient-chip"><span><strong>${p.name}</strong> (${p.w}kg • ${p.targetKcal} kcal)</span><div class="patient-actions"><button class="btn-icon" onclick="loadPatient(${i})">Carica</button><button class="btn-del" onclick="deletePatient(${i})">🗑️</button></div></div>`
       ).join("");
     }
 
@@ -570,7 +582,6 @@
       }
     }
 
-    // Generatore binario PDF 1.4 100% autonomo (nessuna libreria esterna richiesta!)
     function sanitizePdfText(str) {
       return str
         .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -625,7 +636,6 @@
       }
       if (!pages.length) pages.push(["Piano vuoto"]);
 
-      // Costruzione struttura PDF 1.4 standard A4 (595 x 842 pt)
       let pdf = "%PDF-1.4\n";
       const offsets = [0];
       const addObj = content => {
@@ -635,7 +645,7 @@
       };
 
       const catalogId = addObj("<< /Type /Catalog /Pages 2 0 R >>");
-      const pagesId = addObj("<< /Type /Pages /Kids [] /Count 0 >>"); // placeholder
+      const pagesId = addObj("<< /Type /Pages /Kids [] /Count 0 >>");
       const fontRegularId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
       const fontBoldId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
 
@@ -659,7 +669,6 @@
         pageIds.push(pageId);
       });
 
-      // Aggiorna oggetto Pages con gli ID reali delle pagine
       const kidsStr = pageIds.map(id => `${id} 0 R`).join(" ");
       const newPagesObj = `2 0 obj\n<< /Type /Pages /Kids [${kidsStr}] /Count ${pageIds.length} >>\nendobj\n`;
       const oldPagesStart = offsets[pagesId];

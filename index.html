@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#062825" />
-  <title>NutriPro — Dr. Nicola Terranova</title>
+  <title>NutriLab LM-61 — Scheda Anamnesi, Ricalcolo & Supervisione</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
       --bg: #062825; --surface: #0d3b36; --surface2: #15524b;
       --text: #f0fdf4; --muted: #99f6e4; --accent: #2dd4bf;
       --gold: #fbbf24; --success: #34d399; --danger: #fb7185;
-      --border: rgba(45, 212, 191, 0.22);
+      --border: rgba(45, 212, 191, 0.24);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -20,13 +20,13 @@
       color: var(--text); padding-bottom: 88px; line-height: 1.45;
     }
     header {
-      position: sticky; top: 0; z-index: 20; background: rgba(6, 40, 37, 0.95);
+      position: sticky; top: 0; z-index: 20; background: rgba(6, 40, 37, 0.96);
       backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
       padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
     }
-    .brand { font-weight: 800; font-size: 1.04rem; }
+    .brand { font-weight: 800; font-size: 1.02rem; }
     .brand span { background: linear-gradient(135deg, var(--accent), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .sub-brand { display: block; font-size: 0.71rem; color: var(--success); font-weight: 700; }
+    .sub-brand { display: block; font-size: 0.7rem; color: var(--gold); font-weight: 700; }
     .btn-icon {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
       border-radius: 10px; padding: 8px 11px; font-size: 0.82rem; cursor: pointer; font-weight: 600;
@@ -36,10 +36,10 @@
       background: rgba(251, 113, 133, 0.14); color: var(--danger); border: 1px solid rgba(251, 113, 133, 0.35);
       border-radius: 10px; padding: 8px 10px; font-size: 0.82rem; cursor: pointer; font-weight: 700;
     }
-    main { padding: 14px; max-width: 720px; margin: 0 auto; }
-    .gdpr-banner {
-      background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35);
-      border-radius: 12px; padding: 9px 12px; margin-bottom: 12px; font-size: 0.78rem; color: #a7f3d0;
+    main { padding: 14px; max-width: 740px; margin: 0 auto; }
+    .warn-banner {
+      background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.78rem; color: #fef3c7;
     }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
@@ -47,45 +47,47 @@
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 18px; padding: 15px; margin-bottom: 14px;
     }
-    h2 { margin: 0 0 6px; font-size: 1.12rem; }
+    h2 { margin: 0 0 6px; font-size: 1.1rem; }
     h3.sec-title {
-      margin: 14px 0 8px; font-size: 0.88rem; color: var(--gold);
+      margin: 14px 0 8px; font-size: 0.85rem; color: var(--gold);
       text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); padding-bottom: 4px;
     }
-    p.sub { margin: 0 0 12px; color: #ccfbf1; font-size: 0.84rem; opacity: 0.88; }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    p.sub { margin: 0 0 12px; color: #ccfbf1; font-size: 0.83rem; opacity: 0.9; }
+    label { display: block; font-size: 0.77rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     select, textarea, input[type="text"], input[type="number"], input[type="time"], input[type="password"] {
       width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 12px; font-size: 0.92rem; font-family: inherit; margin-bottom: 10px;
+      border-radius: 12px; padding: 10px 12px; font-size: 0.91rem; font-family: inherit; margin-bottom: 10px;
     }
-    textarea { min-height: 76px; resize: vertical; }
+    textarea { min-height: 70px; resize: vertical; }
     textarea.plan-editor {
-      min-height: 360px; line-height: 1.5; font-size: 0.9rem;
+      min-height: 380px; line-height: 1.5; font-size: 0.88rem;
       border: 1.5px solid var(--gold); background: #041d1a; margin-top: 8px;
     }
-    .edit-hint {
-      font-size: 0.78rem; color: var(--gold); font-weight: 700; margin-top: 10px; display: none;
-    }
+    .edit-hint { font-size: 0.78rem; color: var(--gold); font-weight: 700; margin-top: 10px; display: none; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
     .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
-    .kpi-lbl { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 1.12rem; font-weight: 800; color: var(--gold); margin-top: 2px; }
+    .kpi-lbl { font-size: 0.73rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.06rem; font-weight: 800; color: var(--gold); margin-top: 2px; }
     .macro-bar {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; text-align: center;
     }
-    .macro-pill { background: var(--surface2); border-radius: 10px; padding: 8px 4px; font-size: 0.78rem; }
-    .macro-pill strong { display: block; font-size: 0.98rem; color: #fff; }
+    .macro-pill { background: var(--surface2); border-radius: 10px; padding: 8px 4px; font-size: 0.77rem; }
+    .macro-pill strong { display: block; font-size: 0.95rem; color: #fff; }
+    .note-box {
+      background: var(--bg); border-left: 3px solid var(--gold); border-radius: 8px;
+      padding: 9px 11px; margin-top: 10px; font-size: 0.78rem; color: #fde68a;
+    }
     .btn-primary {
       width: 100%; padding: 13px; border: none; border-radius: 12px;
       background: linear-gradient(135deg, var(--accent), var(--gold));
-      color: #062825; font-weight: 800; font-size: 0.96rem; cursor: pointer; margin-bottom: 8px;
+      color: #062825; font-weight: 800; font-size: 0.95rem; cursor: pointer; margin-bottom: 8px;
     }
     .btn-pdf {
       width: 100%; padding: 13px; border: none; border-radius: 12px;
       background: linear-gradient(135deg, #fb7185, #f59e0b);
-      color: #1f0912; font-weight: 800; font-size: 0.96rem; cursor: pointer; margin-top: 6px; margin-bottom: 8px;
+      color: #1f0912; font-weight: 800; font-size: 0.95rem; cursor: pointer; margin-top: 6px; margin-bottom: 8px;
     }
     .btn-secondary {
       width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 12px;
@@ -107,7 +109,7 @@
     .native-file-box input[type="file"] { width: 100%; color: var(--text); font-size: 0.9rem; }
     .patient-chip {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      background: var(--bg); padding: 9px 12px; border-radius: 10px; margin-bottom: 6px; font-size: 0.85rem;
+      background: var(--bg); padding: 9px 12px; border-radius: 10px; margin-bottom: 6px; font-size: 0.84rem;
     }
     .patient-actions { display: flex; gap: 6px; flex-shrink: 0; }
     nav.bottom-nav {
@@ -117,12 +119,12 @@
     }
     .nav-btn {
       background: none; border: none; color: #5eead4; display: flex; flex-direction: column;
-      align-items: center; gap: 3px; font-size: 0.72rem; font-weight: 700; cursor: pointer; padding: 4px;
+      align-items: center; gap: 3px; font-size: 0.71rem; font-weight: 700; cursor: pointer; padding: 4px;
     }
     .nav-btn .ico { font-size: 1.2rem; }
     .nav-btn.active { color: var(--gold); }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 50;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 50;
       display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
@@ -132,27 +134,27 @@
 <body>
   <header>
     <div>
-      <div class="brand">🥗 <span>Dr. Nicola Terranova</span></div>
-      <span class="sub-brand">NutriPro Clinical Suite • GDPR Safe</span>
+      <div class="brand">🎓 <span>NutriLab LM-61 — Nicola Terranova</span></div>
+      <span class="sub-brand">Bozza per Studio & Supervisione • GDPR Safe</span>
     </div>
     <button id="apiBtn" class="btn-icon" onclick="openModal()">⚙️ IA</button>
   </header>
 
   <main>
-    <div class="gdpr-banner">
-      🔒 <strong>Tutela Privacy (Reg. UE 2016/679):</strong> Nome e rubrica restano <strong>solo</strong> nella memoria locale di questo dispositivo e non vengono mai inviati all'IA (che riceve solo parametri numerici anonimi).
+    <div class="warn-banner">
+      ⚠️ <strong>USO DIDATTICO & SUPERVISIONE (Studente LM-61):</strong> Questo strumento genera bozze di studio anonimizzate (Reg. UE 2016/679). <strong>Non costituisce prescrizione né piano clinico validato</strong> finché non è revisionato e firmato da un professionista abilitato in coordinamento col medico prescrittore.
     </div>
 
-    <!-- TAB 1: ANTROPOMETRIA & FABBISOGNI -->
+    <!-- TAB 1: ANTROPOMETRIA, STORIA PESO & FOGLIO RICALCOLO LARN -->
     <section id="tab-calc" class="tab-panel active">
       <div class="card">
-        <h2>📊 Valutazione Antropometrica & LARN</h2>
-        <p class="sub">Calcola BMR (Mifflin-St Jeor), TDEE, BMI, WHR, fabbisogno idrico e ripartizione macro personalizzata.</p>
+        <h2>📊 Sez. 2 & 9 — Antropometria & Foglio di Ricalcolo</h2>
+        <p class="sub">Calcola BMR (Mifflin-St Jeor), TDEE, BMI, Peso Aggiustato in obesità (BMI ≥ 30) e target LARN V rev. esplicitando ogni formula.</p>
 
         <div class="row2">
           <div>
-            <label>Nome / Codice Paziente (Solo Locale/PDF)</label>
-            <input id="p-name" type="text" placeholder="Es. Paziente #01 o Marco R." oninput="computeNeeds()" />
+            <label>Codice Anonimo Soggetto (Solo Locale)</label>
+            <input id="p-name" type="text" placeholder="Es. Caso_Studio_01" oninput="computeNeeds()" />
           </div>
           <div>
             <label>Sesso Biologico</label>
@@ -166,30 +168,34 @@
         <div class="row3">
           <div>
             <label>Età (anni)</label>
-            <input id="p-age" type="number" value="35" min="14" max="100" oninput="computeNeeds()" />
+            <input id="p-age" type="number" value="40" min="14" max="100" oninput="computeNeeds()" />
           </div>
           <div>
-            <label>Peso (kg)</label>
-            <input id="p-weight" type="number" value="78" step="0.1" oninput="computeNeeds()" />
+            <label>Peso Attuale (kg)</label>
+            <input id="p-weight" type="number" value="80" step="0.1" oninput="computeNeeds()" />
           </div>
           <div>
             <label>Altezza (cm)</label>
-            <input id="p-height" type="number" value="176" oninput="computeNeeds()" />
+            <input id="p-height" type="number" value="175" oninput="computeNeeds()" />
           </div>
         </div>
 
-        <div class="row2">
+        <div class="row3">
           <div>
-            <label>Vita (cm) - opz.</label>
-            <input id="p-waist" type="number" placeholder="Es. 86" oninput="computeNeeds()" />
+            <label>Peso Abituale (kg)</label>
+            <input id="p-habit-w" type="number" placeholder="Es. 82" oninput="computeNeeds()" />
           </div>
           <div>
-            <label>Fianchi (cm) - opz.</label>
-            <input id="p-hip" type="number" placeholder="Es. 98" oninput="computeNeeds()" />
+            <label>Vita (cm)</label>
+            <input id="p-waist" type="number" placeholder="Es. 90" oninput="computeNeeds()" />
+          </div>
+          <div>
+            <label>Fianchi (cm)</label>
+            <input id="p-hip" type="number" placeholder="Es. 100" oninput="computeNeeds()" />
           </div>
         </div>
 
-        <label>Livello Attività Fisica (LAF / PAL)</label>
+        <label>Livello Attività Fisica (PAL / LAF)</label>
         <select id="p-pal" onchange="computeNeeds()">
           <option value="1.25">1.25 — Sedentario (lavoro d'ufficio, no sport)</option>
           <option value="1.45" selected>1.45 — Leggermente attivo (camminate / 1-2 allenamenti)</option>
@@ -197,19 +203,19 @@
           <option value="1.85">1.85 — Molto attivo (lavoro fisico o sport 5-6 volte/sett.)</option>
         </select>
 
-        <label>Protocollo / Obiettivo Clinico</label>
+        <label>Ripartizione Energetica & Riferimento LARN</label>
         <select id="p-goal" onchange="computeNeeds()">
-          <option value="med">Mantenimento — Dieta Mediterranea Bilanciata (LARN)</option>
-          <option value="cut">Dimagrimento / Ricomposizione (-18% kcal, quota proteica alta)</option>
-          <option value="bulk">Ipertrofia / Performance Sportiva (+12% kcal)</option>
-          <option value="glyc">Controllo Glicemico / Insulino-Resistenza (Low-GI, fibre alte)</option>
+          <option value="larn_norm">Normocalorica LARN Standard (CHO 50%, PRO ~1.0g/kg rif., FAT 30%)</option>
+          <option value="larn_cut">Ipocalorica Moderata (-450 kcal, CHO 46%, PRO 1.3g/kg peso rif., FAT 28%)</option>
+          <option value="clin_prot">Ipocalorica Iperproteica da Motivare (-500 kcal, CHO 42%, PRO 1.5g/kg peso rif.)</option>
+          <option value="sport_up">Ipercalorica Sportiva (+12% TDEE, CHO 52%, PRO 1.6g/kg peso rif.)</option>
         </select>
 
         <div class="kpi-grid">
-          <div class="kpi"><div class="kpi-lbl">BMR (Basale)</div><div class="kpi-val" id="res-bmr">-- kcal</div></div>
-          <div class="kpi"><div class="kpi-lbl">TDEE Reale</div><div class="kpi-val" id="res-tdee">-- kcal</div></div>
-          <div class="kpi"><div class="kpi-lbl">Target Piano</div><div class="kpi-val" id="res-target">-- kcal</div></div>
-          <div class="kpi"><div class="kpi-lbl">BMI & Idratazione</div><div class="kpi-val" id="res-bmi">--</div></div>
+          <div class="kpi"><div class="kpi-lbl">BMR (Mifflin-St Jeor)</div><div class="kpi-val" id="res-bmr">-- kcal</div></div>
+          <div class="kpi"><div class="kpi-lbl">TDEE Stimato (BMR×PAL)</div><div class="kpi-val" id="res-tdee">-- kcal</div></div>
+          <div class="kpi"><div class="kpi-lbl">Target Proposto</div><div class="kpi-val" id="res-target">-- kcal</div></div>
+          <div class="kpi"><div class="kpi-lbl">BMI & Peso Rif. Proteico</div><div class="kpi-val" id="res-bmi">--</div></div>
         </div>
 
         <div class="macro-bar">
@@ -219,164 +225,140 @@
           <div class="macro-pill">Fibra LARN<strong id="m-fib">-- g</strong></div>
         </div>
 
+        <div id="calc-rationale" class="note-box"></div>
+
         <div style="margin-top:12px;">
-          <button class="btn-secondary" onclick="savePatient()">💾 Salva Profilo in Rubrica Locale</button>
+          <button class="btn-secondary" onclick="savePatient()">💾 Salva Caso Studio in Archivio Locale</button>
         </div>
       </div>
 
       <div class="card">
-        <h2>🗂️ Rubrica Pazienti Salvati (Solo Locale)</h2>
-        <div id="patient-list"><p class="sub" style="margin:0;">Nessun profilo salvato.</p></div>
+        <h2>🗂️ Archivio Casi Studio (Solo Locale)</h2>
+        <div id="patient-list"><p class="sub" style="margin:0;">Nessun caso salvato.</p></div>
       </div>
     </section>
 
-    <!-- TAB 2: ANAMNESI ALIMENTARE & PIANO NUTRIZIONALE PDF -->
+    <!-- TAB 2: ANAMNESI CLINICA, FARMACI, STILE DI VITA & BOZZA PER SUPERVISIONE -->
     <section id="tab-plan" class="tab-panel">
       <div class="card">
-        <h2>📋 Anamnesi Alimentare & Stile di Vita</h2>
-        <p class="sub">Questionario clinico anonimizzato per elaborare la bozza del piano, revisionarla nell'anteprima ed esportare il PDF ufficiale del Dr. Nicola Terranova.</p>
+        <h2>📋 Sez. 3-8 & 10-14 — Anamnesi Clinica, Farmaci & Ricalcolo</h2>
+        <p class="sub">Compila solo i dati effettivamente raccolti. Lascia "Non noto / Non applicabile" se non documentato.</p>
 
-        <h3 class="sec-title">1. Ritmi Giornalieri, Lavoro & Sonno</h3>
+        <h3 class="sec-title">Sez. 3 — Ritmi, Lavoro, Sonno & Attività</h3>
         <div class="row2">
           <div>
-            <label>A che ora ti svegli di solito?</label>
+            <label>Orario di risveglio</label>
             <input id="q-wake" type="time" value="07:00" />
           </div>
           <div>
-            <label>A che ora vai a dormire?</label>
-            <input id="q-sleep" type="time" value="23:30" />
+            <label>Orario in cui va a dormire</label>
+            <input id="q-sleep" type="time" value="23:00" />
           </div>
         </div>
 
-        <label>Cosa fai durante la giornata? (Occupazione e routine)</label>
+        <label>Occupazione e attività giornaliera</label>
         <select id="q-job">
-          <option value="Lavoro sedentario d'ufficio / scrivania (orario diurno)">Lavoro d'ufficio / scrivania (orario diurno)</option>
-          <option value="Lavoro dinamico in piedi o a contatto col pubblico">Lavoro in piedi / dinamico (negozio, corsia, movimento)</option>
-          <option value="Lavoro su turni (mattina / pomeriggio / notte)">Lavoro su turni (anche notturni o spezzati)</option>
-          <option value="Lavoro fisico / manuale intenso">Lavoro fisico / manuale pesante</option>
-          <option value="Studio / Lavoro da casa (smart working)">Smart working / Studio da casa</option>
+          <option value="Lavoro sedentario d'ufficio / scrivania">Lavoro d'ufficio / scrivania</option>
+          <option value="Lavoro dinamico in piedi o a contatto col pubblico">Lavoro dinamico / in piedi</option>
+          <option value="Lavoro su turni (anche notturni)">Lavoro su turni</option>
+          <option value="Lavoro fisico / manuale">Lavoro fisico / manuale</option>
+          <option value="Smart working / Studio">Smart working / Studio</option>
         </select>
 
         <div class="row2">
           <div>
-            <label>Dove pranzi abitualmente?</label>
+            <label>Dove consuma i pasti</label>
             <select id="q-lunch">
-              <option value="A casa (cucina fresca)">A casa (posso cucinare)</option>
-              <option value="Fuori casa con schiscetta / lunch-box preparato">Fuori casa (schiscetta / lunch-box)</option>
-              <option value="Bar / Tavola calda / Mensa">Bar / Tavola calda / Mensa</option>
-              <option value="Pranzo molto veloce (15-20 min)">Pasto rapidissimo (15-20 min)</option>
+              <option value="A casa (cucina fresca)">A casa</option>
+              <option value="Fuori casa con schiscetta / lunch-box">Fuori casa (schiscetta)</option>
+              <option value="Bar / Tavola calda / Mensa">Bar / Mensa</option>
             </select>
           </div>
           <div>
-            <label>Quando ti alleni di solito?</label>
+            <label>Attività fisica strutturata</label>
             <select id="q-workout">
-              <option value="Non mi alleno regolarmente">Nessun allenamento fisso</option>
-              <option value="Al mattino presto (prima di lavoro)">Mattina presto</option>
-              <option value="In pausa pranzo">Pausa pranzo</option>
-              <option value="Nel tardo pomeriggio / sera (18-20)">Tardo pomeriggio / Sera</option>
+              <option value="Nessuna attivita fisica strutturata documentata">Nessuna / Da valutare</option>
+              <option value="Camminata / Aerobica moderata">Aerobica / Camminata</option>
+              <option value="Allenamento di resistenza / pesi">Resistenza / Pesi</option>
             </select>
           </div>
         </div>
 
-        <h3 class="sec-title">2. Idratazione, Caffè & Abitudini Voluttuarie</h3>
+        <h3 class="sec-title">Sez. 4 & 5 — Quadro Clinico & Terapie (es. GLP-1)</h3>
+        <label>Condizioni cliniche / comorbidità documentate</label>
+        <input id="q-clinical" type="text" placeholder="Es. Nessuna nota, oppure ipertensione, dislipidemia, reflusso, insulino-resistenza..." />
+
+        <label>Farmaci e Terapia Incretinica (es. Mounjaro/tirzepatide, dose, medico prescrittore)</label>
+        <input id="q-meds" type="text" placeholder="Es. Nessuno, oppure Mounjaro 5mg (prescrittore: Dr. X), antipertensivi..." />
+
+        <h3 class="sec-title">Sez. 6 & 7 — Sintomi GI, Alvo, Fluidi & Caffeina</h3>
+        <div class="row2">
+          <div>
+            <label>Sintomi GI e Alvo</label>
+            <select id="q-gut">
+              <option value="Alvo regolare, assenza di nausea/reflusso">Regolare, nessun sintomo GI</option>
+              <option value="Stipsi riferita (da valutare con medico/farmaci)">Stipsi riferita</option>
+              <option value="Sazieta precoce / nausea lieve">Sazietà precoce / Nausea lieve</option>
+              <option value="Reflusso gastroesofageo / gonfiore">Reflusso / Gonfiore</option>
+            </select>
+          </div>
+          <div>
+            <label>Qualità del sonno / Apnee</label>
+            <select id="q-sleepq">
+              <option value="Riposante, nessuna apnea riferita">Riposante</option>
+              <option value="Risvegli notturni / russamento riferito">Risvegli / Russamento</option>
+              <option value="Turni notturni / deprivazione di sonno">Sonno frammentato</option>
+            </select>
+          </div>
+        </div>
+
         <div class="row3">
           <div>
-            <label>Quanta acqua bevi?</label>
+            <label>Fluidi abituali</label>
             <select id="q-water">
-              <option value="Meno di 1 litro al giorno (poca)">&lt; 1 Litro</option>
-              <option value="Circa 1 - 1,5 litri al giorno" selected>1 – 1,5 Litri</option>
-              <option value="Circa 2 litri al giorno">2 Litri</option>
-              <option value="Oltre 2,5 litri al giorno">&gt; 2,5 Litri</option>
+              <option value="< 1 L/die (insufficienti)">&lt; 1 Litro</option>
+              <option value="1,5 - 2 L/die" selected>1,5 – 2 Litri</option>
+              <option value="2 - 2,5 L/die (in linea LARN)">2 – 2,5 Litri</option>
             </select>
           </div>
           <div>
-            <label>Quanti caffè al giorno?</label>
+            <label>Caffè (EFSA ≤400mg)</label>
             <select id="q-coffee">
-              <option value="Nessun caffè">0 caffè</option>
-              <option value="1-2 caffè al giorno" selected>1–2 caffè</option>
-              <option value="3-4 caffè al giorno">3–4 caffè</option>
-              <option value="5 o più caffè al giorno">5+ caffè</option>
+              <option value="0 caffe">0 caffè</option>
+              <option value="1-2 caffe (entro le 14:00)" selected>1–2 caffè</option>
+              <option value="3 caffe (max ~240mg caffeina, lontano dal sonno)">3 caffè</option>
             </select>
           </div>
           <div>
-            <label>Alcol / Bevande dolci</label>
+            <label>Alcol / Zuccheri</label>
             <select id="q-alcohol">
-              <option value="Mai o rarissimo">Mai / Raro</option>
-              <option value="Solo nel weekend (1-2 bicchieri)" selected>Solo weekend</option>
-              <option value="Quasi tutti i giorni ai pasti">Quotidiano</option>
+              <option value="Assente / Raro" selected>Assente / Raro</option>
+              <option value="Occasionale nel weekend">Weekend</option>
             </select>
           </div>
         </div>
 
-        <h3 class="sec-title">3. Comportamento Alimentare & Fisiologia</h3>
-        <div class="row2">
-          <div>
-            <label>Quanti pasti fai oggi?</label>
-            <select id="q-meals">
-              <option value="2-3 pasti principali senza spuntini">Solo 2–3 pasti (salto spuntini)</option>
-              <option value="3 pasti principali + 1-2 spuntini" selected>3 pasti + 1–2 spuntini</option>
-              <option value="Spizzico spesso fuori pasto">Spizzico spesso fuori pasto</option>
-            </select>
-          </div>
-          <div>
-            <label>Fame nervosa / Voglia di dolce</label>
-            <select id="q-cravings">
-              <option value="Rara / Buon controllo">Rara / Buon controllo</option>
-              <option value="Nel tardo pomeriggio (post-lavoro)" selected>Tardo pomeriggio</option>
-              <option value="Dopo cena / Serale">Dopo cena / Serale</option>
-              <option value="Sotto stress lavorativo">Sotto stress</option>
-            </select>
-          </div>
-        </div>
+        <label>Preferenze alimentari, allergie, avversioni o esami disponibili (Sez. 7 & 8)</label>
+        <textarea id="plan-notes" placeholder="Es. Preferisce cucina mediterranea, allergia/intolleranza lattosio, esami ematochimici nella norma o da richiedere al medico... (NON inserire nomi)"></textarea>
 
-        <div class="row2">
-          <div>
-            <label>Qualità del sonno</label>
-            <select id="q-sleepq">
-              <option value="Riposante e continuo" selected>Riposante</option>
-              <option value="Sonno leggero / risvegli notturni">Risvegli notturni</option>
-              <option value="Stanchezza cronica al risveglio">Stanchezza al risveglio</option>
-            </select>
-          </div>
-          <div>
-            <label>Digestione & Alvo intestinale</label>
-            <select id="q-gut">
-              <option value="Regolare senza gonfiore" selected>Regolare</option>
-              <option value="Gonfiore addominale post-prandiale">Gonfiore dopo i pasti</option>
-              <option value="Tendenzialmente stitico / lento">Tendenza stipsi</option>
-            </select>
-          </div>
-        </div>
+        <button id="plan-btn" class="btn-primary" onclick="generateSupervisedDraft()">✨ Elabora Bozza per Supervisione (CREA 2018 + Audit)</button>
 
-        <h3 class="sec-title">4. Formato Piano & Note Cliniche Anonime</h3>
-        <label>Struttura del Piano Nutrizionale</label>
-        <select id="plan-type">
-          <option value="Schema giornaliero dettagliato calibrato sugli orari del paziente (Colazione, Spuntino, Pranzo, Merenda, Cena) + Tabella Sostituzioni Isoenergetiche">Giornata Tipo Calibrata sugli Orari + Tabella Equivalenze</option>
-          <option value="Menu settimanale su 7 giorni con grammature a crudo e lista della spesa">Settimanale 7 Giorni + Lista Spesa</option>
-          <option value="Schema pratico con pasti veloci / lunch-box da portare al lavoro">Pratico Fuori Casa / Lunch-Box Lavoro</option>
-        </select>
-
-        <label>Gusti, Intolleranze, Allergie o Terapie (Non scrivere nomi/cognomi)</label>
-        <textarea id="plan-notes" placeholder="Es. Predilige dieta mediterranea/siciliana, intolleranza al lattosio, no pesce azzurro (non inserire dati identificativi)..."></textarea>
-
-        <button id="plan-btn" class="btn-primary" onclick="generateDietPlan()">✨ Genera Bozza Piano in Anteprima</button>
-
-        <div id="edit-hint" class="edit-hint">✍️ Anteprima Referto Modificabile: puoi correggere grammature o testo qui sotto prima di generare il PDF ufficiale:</div>
+        <div id="edit-hint" class="edit-hint">✍️ Revisione Bozza (Sez. 9–13): controlla frequenze CREA, audit giornaliero e sostituzioni prima di esportare il PDF da sottoporre al supervisore:</div>
         <textarea id="plan-editor" class="plan-editor" style="display:none;"></textarea>
-        <button id="pdf-plan-btn" class="btn-pdf" style="display:none;" onclick="exportPlanToPDF()">📄 Scarica PDF Ufficiale — Dr. Nicola Terranova</button>
+        <button id="pdf-plan-btn" class="btn-pdf" style="display:none;" onclick="exportPlanToPDF()">📄 Scarica Scheda Bozza per Supervisione (PDF)</button>
       </div>
     </section>
 
-    <!-- TAB 3: BANCA DATI BROMATOLOGICA OPEN FOOD FACTS -->
+    <!-- TAB 3: BANCA DATI ALIMENTI -->
     <section id="tab-db" class="tab-panel">
       <div class="card">
-        <h2>🔍 Banca Dati Alimenti & Etichette</h2>
-        <p class="sub">Interroga in tempo reale il database mondiale Open Food Facts (valori per 100g, macro, fibre, sale e Nutri-Score).</p>
+        <h2>🔍 Verifica Etichette & Valori Nutrizionali</h2>
+        <p class="sub">Interroga Open Food Facts per verificare valori reali di etichetta (kcal, macro, fibra e sale/sodio per 100g e porzione).</p>
 
         <div class="row2">
           <div>
             <label>Alimento o Marca</label>
-            <input id="food-query" type="text" placeholder="Es. ricotta vaccina, avena, pasta..." onkeydown="if(event.key==='Enter')searchFoodDB()" />
+            <input id="food-query" type="text" placeholder="Es. ricotta vaccina, sgombro al naturale, avena..." onkeydown="if(event.key==='Enter')searchFoodDB()" />
           </div>
           <div>
             <label>Porzione (grammi)</label>
@@ -389,37 +371,37 @@
       </div>
     </section>
 
-    <!-- TAB 4: ANALISI ETICHETTE & DIARI CON FOTO -->
+    <!-- TAB 4: ANALISI ETICHETTE CON FOTO -->
     <section id="tab-vision" class="tab-panel">
       <div class="card">
-        <h2>📸 Analisi Foto Etichette / Diario</h2>
-        <p class="sub">Carica la foto di una tabella nutrizionale o di un pasto (assicurati che non compaiano nomi o dati anagrafici nella foto).</p>
+        <h2>📸 Verifica Etichetta Nutrizionale da Foto</h2>
+        <p class="sub">Carica la foto di una tabella nutrizionale reale per controllare grassi saturi, zuccheri semplici e sale/sodio prima dell'inserimento nel ricalcolo.</p>
 
         <div class="native-file-box">
-          <div style="color:var(--accent);font-weight:700;font-size:0.9rem;margin-bottom:8px;" id="vis-name">📷 Seleziona Foto Etichetta o Pasto:</div>
+          <div style="color:var(--accent);font-weight:700;font-size:0.9rem;margin-bottom:8px;" id="vis-name">📷 Seleziona Foto Etichetta:</div>
           <input id="vis-upload" type="file" accept="image/*" onchange="handleVisImg(this)" />
         </div>
 
-        <label>Note per l'analisi (opzionale)</label>
-        <input id="vis-notes" type="text" placeholder="Es. Valuta indice glicemico e qualità degli ingredienti..." />
+        <label>Quesito bromatologico (opzionale)</label>
+        <input id="vis-notes" type="text" placeholder="Es. Verifica sodio e grassi saturi rispetto alle linee guida CREA..." />
 
-        <button id="vis-btn" class="btn-primary" onclick="analyzeNutritionPhoto()" disabled>🧠 Analizza con IA Clinica</button>
+        <button id="vis-btn" class="btn-primary" onclick="analyzeNutritionPhoto()" disabled>🧠 Analizza Etichetta</button>
         <div id="vis-out" class="out-box"></div>
       </div>
     </section>
   </main>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="switchTab('calc', this)"><span class="ico">📊</span>Calcoli</button>
+    <button class="nav-btn active" onclick="switchTab('calc', this)"><span class="ico">📊</span>Ricalcolo</button>
     <button class="nav-btn" onclick="switchTab('plan', this)"><span class="ico">📋</span>Anamnesi & PDF</button>
     <button class="nav-btn" onclick="switchTab('db', this)"><span class="ico">🔍</span>Alimenti</button>
-    <button class="nav-btn" onclick="switchTab('vision', this)"><span class="ico">📸</span>Foto</button>
+    <button class="nav-btn" onclick="switchTab('vision', this)"><span class="ico">📸</span>Etichette</button>
   </nav>
 
   <div id="apiModal" class="modal-backdrop">
     <div class="modal">
       <h2>⚙️ Chiave API Google Gemini</h2>
-      <p class="sub">Salvata localmente sul dispositivo. Nessun dato identificativo dei pazienti viene trasmesso nelle richieste API.</p>
+      <p class="sub">Salvata localmente sul telefono. Nessun dato identificativo viene trasmesso nelle richieste API (Privacy by Design).</p>
       <input id="apiKeyInput" type="password" placeholder="Incolla chiave API..." />
       <div class="row2">
         <button class="btn-secondary" onclick="closeModal()">Chiudi</button>
@@ -430,7 +412,7 @@
 
   <script>
     const MODEL = "gemini-3.5-flash-lite";
-    const DOCTOR_NAME = "Dr. Nicola Terranova";
+    const STUDENT_LABEL = "Nicola Terranova (Studente LM-61 - Bozza per Supervisione)";
     let currentTargets = {};
     let visImgData = null;
 
@@ -450,22 +432,22 @@
       updateBadge(); closeModal();
     }
     function switchTab(name, btn) {
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(function(p) { p.classList.remove("active"); });
+      document.querySelectorAll(".nav-btn").forEach(function(b) { b.classList.remove("active"); });
       document.getElementById("tab-" + name).classList.add("active");
       btn.classList.add("active");
     }
 
-    function scrubPII(text, localName) {
+    function scrubPII(text, localCode) {
       let clean = text || "";
       clean = clean.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[EMAIL_OSC]");
       clean = clean.replace(/\b[A-Z]{6}[0-9]{2}[A-Z][0-9]{2}[A-Z][0-9]{3}[A-Z]\b/gi, "[CF_OSC]");
       clean = clean.replace(/(\+39\s?)?((3[0-9]{2})|(0[0-9]{1,3}))[\s.-]?[0-9]{5,8}/g, "[TEL_OSC]");
-      if (localName && localName.trim().length >= 2 && localName.trim().toLowerCase() !== "paziente") {
-        const parts = localName.trim().split(/\s+/);
-        for (const p of parts) {
-          if (p.length >= 2) {
-            const esc = p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (localCode && localCode.trim().length >= 2 && localCode.trim().toLowerCase() !== "caso_anonimo") {
+        const parts = localCode.trim().split(/\s+/);
+        for (let i = 0; i < parts.length; i++) {
+          if (parts[i].length >= 2) {
+            const esc = parts[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             clean = clean.replace(new RegExp("\\b" + esc + "\\b", "gi"), "[SOGGETTO]");
           }
         }
@@ -476,8 +458,9 @@
     function computeNeeds() {
       const sex = document.getElementById("p-sex").value;
       const age = Number(document.getElementById("p-age").value) || 35;
-      const w = Number(document.getElementById("p-weight").value) || 70;
-      const h = Number(document.getElementById("p-height").value) || 170;
+      const w = Number(document.getElementById("p-weight").value) || 75;
+      const h = Number(document.getElementById("p-height").value) || 175;
+      const habitW = Number(document.getElementById("p-habit-w").value) || w;
       const waist = Number(document.getElementById("p-waist").value);
       const hip = Number(document.getElementById("p-hip").value);
       const pal = Number(document.getElementById("p-pal").value) || 1.45;
@@ -485,50 +468,77 @@
 
       const bmr = Math.round((10 * w) + (6.25 * h) - (5 * age) + (sex === "M" ? 5 : -161));
       const tdee = Math.round(bmr * pal);
+      const bmiVal = w / ((h / 100) * (h / 100));
+      const bmi = bmiVal.toFixed(1);
 
-      let factor = 1.0, proPerKg = 1.2, fatPct = 0.28;
-      if (goal === "cut") { factor = 0.82; proPerKg = 1.7; fatPct = 0.26; }
-      else if (goal === "bulk") { factor = 1.12; proPerKg = 1.8; fatPct = 0.25; }
-      else if (goal === "glyc") { factor = 0.90; proPerKg = 1.5; fatPct = 0.32; }
+      // Peso ideale (Devine) e Peso Aggiustato in caso di BMI >= 30 per evitare sovrastime proteiche
+      const ibw = (sex === "M" ? 50 : 45.5) + 0.91 * Math.max(0, h - 152.4);
+      const useAdjusted = bmiVal >= 30;
+      const refWeight = useAdjusted ? Math.round((ibw + 0.25 * (w - ibw)) * 10) / 10 : w;
+      const refWeightLabel = useAdjusted ? ("Peso aggiustato " + refWeight + " kg (IBW+0.25×eccesso)") : ("Peso reale " + w + " kg");
 
-      const targetKcal = Math.max(1200, Math.round(tdee * factor));
-      const proG = Math.round(w * proPerKg);
+      let targetKcal = tdee, proPerKg = 1.0, fatPct = 0.30, goalNote = "LARN V rev. standard (CHO 45-60%, FAT 20-35%)";
+      if (goal === "larn_cut") {
+        targetKcal = Math.max(1300, tdee - 450);
+        proPerKg = 1.3;
+        fatPct = 0.28;
+        goalNote = "Deficit moderato (-450 kcal); quota proteica 1.3 g/kg peso rif. per tutela massa magra";
+      } else if (goal === "clin_prot") {
+        targetKcal = Math.max(1300, tdee - 500);
+        proPerKg = 1.5;
+        fatPct = 0.27;
+        goalNote = "Scelta clinica da motivare (CHO ~42%, PRO 1.5 g/kg peso rif.) - verificare funzione renale";
+      } else if (goal === "sport_up") {
+        targetKcal = Math.round(tdee * 1.12);
+        proPerKg = 1.6;
+        fatPct = 0.26;
+        goalNote = "Surplus +12% TDEE per attivita fisica strutturata (PRO 1.6 g/kg peso rif.)";
+      }
+
+      const proG = Math.round(refWeight * proPerKg);
       const fatG = Math.round((targetKcal * fatPct) / 9);
-      const choG = Math.max(50, Math.round((targetKcal - (proG * 4) - (fatG * 9)) / 4));
-      const fibG = Math.round((targetKcal / 1000) * 14);
-      const bmi = (w / ((h / 100) ** 2)).toFixed(1);
-      const waterL = ((w * 32) / 1000).toFixed(1);
-      const whr = (waist && hip) ? ` • WHR ${(waist / hip).toFixed(2)}` : "";
+      const choG = Math.max(80, Math.round((targetKcal - (proG * 4) - (fatG * 9)) / 4));
+      const proPct = Math.round((proG * 4 * 100) / targetKcal);
+      const choPct = Math.round((choG * 4 * 100) / targetKcal);
+      const fatPctReal = Math.round((fatG * 9 * 100) / targetKcal);
+      const fibG = Math.max(25, Math.round((targetKcal / 1000) * 14));
+      const waterRef = sex === "M" ? "2,5 L/die totali (LARN AI)" : "2,0 L/die totali (LARN AI)";
+      const whr = (waist && hip) ? (" • WHR " + (waist / hip).toFixed(2)) : "";
 
       document.getElementById("res-bmr").textContent = bmr + " kcal";
       document.getElementById("res-tdee").textContent = tdee + " kcal";
       document.getElementById("res-target").textContent = targetKcal + " kcal";
-      document.getElementById("res-bmi").textContent = `${bmi} • ${waterL}L${whr}`;
+      document.getElementById("res-bmi").textContent = bmi + " • Rif. " + refWeight + "kg" + whr;
 
-      document.getElementById("m-pro").textContent = proG + " g";
-      document.getElementById("m-cho").textContent = choG + " g";
-      document.getElementById("m-fat").textContent = fatG + " g";
+      document.getElementById("m-pro").textContent = proG + " g (" + proPct + "%)";
+      document.getElementById("m-cho").textContent = choG + " g (" + choPct + "%)";
+      document.getElementById("m-fat").textContent = fatG + " g (" + fatPctReal + "%)";
       document.getElementById("m-fib").textContent = fibG + " g";
 
+      document.getElementById("calc-rationale").innerHTML = "<strong>Tracciabilità Ricalcolo (Sez. 9):</strong> BMR Mifflin-St Jeor (" + bmr + " kcal) × PAL " + pal + " = TDEE " + tdee + " kcal. Riferimento proteico: <strong>" + refWeightLabel + "</strong>. Fluidi LARN: <strong>" + waterRef + "</strong> (bevande + alimenti, da titolare secondo clinica). " + goalNote + ".";
+
       currentTargets = {
-        name: document.getElementById("p-name").value.trim() || "Paziente",
-        sex, age, w, h, pal, goal, bmr, tdee, targetKcal, proG, choG, fatG, fibG, bmi, waterL
+        code: document.getElementById("p-name").value.trim() || "Caso_Anonimo_01",
+        sex: sex, age: age, w: w, habitW: habitW, h: h, waist: waist, pal: pal, goal: goal,
+        bmr: bmr, tdee: tdee, targetKcal: targetKcal, proG: proG, choG: choG, fatG: fatG,
+        proPct: proPct, choPct: choPct, fatPctReal: fatPctReal,
+        fibG: fibG, bmi: bmi, refWeight: refWeight, refWeightLabel: refWeightLabel, waterRef: waterRef, goalNote: goalNote
       };
     }
 
     function savePatient() {
       computeNeeds();
-      const list = JSON.parse(localStorage.getItem("nutripro_patients") || "[]");
-      list.unshift({ ...currentTargets, savedAt: new Date().toLocaleDateString("it-IT") });
-      localStorage.setItem("nutripro_patients", JSON.stringify(list.slice(0, 25)));
+      const list = JSON.parse(localStorage.getItem("nutrilab_cases") || "[]");
+      list.unshift(Object.assign({}, currentTargets, { savedAt: new Date().toLocaleDateString("it-IT") }));
+      localStorage.setItem("nutrilab_cases", JSON.stringify(list.slice(0, 25)));
       renderPatients();
     }
 
     function loadPatient(idx) {
-      const list = JSON.parse(localStorage.getItem("nutripro_patients") || "[]");
+      const list = JSON.parse(localStorage.getItem("nutrilab_cases") || "[]");
       const p = list[idx];
       if (!p) return;
-      document.getElementById("p-name").value = p.name;
+      document.getElementById("p-name").value = p.code;
       document.getElementById("p-sex").value = p.sex;
       document.getElementById("p-age").value = p.age;
       document.getElementById("p-weight").value = p.w;
@@ -539,22 +549,22 @@
     }
 
     function deletePatient(idx) {
-      const list = JSON.parse(localStorage.getItem("nutripro_patients") || "[]");
+      const list = JSON.parse(localStorage.getItem("nutrilab_cases") || "[]");
       list.splice(idx, 1);
-      localStorage.setItem("nutripro_patients", JSON.stringify(list));
+      localStorage.setItem("nutrilab_cases", JSON.stringify(list));
       renderPatients();
     }
 
     function renderPatients() {
-      const list = JSON.parse(localStorage.getItem("nutripro_patients") || "[]");
+      const list = JSON.parse(localStorage.getItem("nutrilab_cases") || "[]");
       const box = document.getElementById("patient-list");
-      if (!list.length) { box.innerHTML = '<p class="sub" style="margin:0;">Nessun profilo salvato.</p>'; return; }
-      box.innerHTML = list.map((p, i) =>
-        `<div class="patient-chip"><span><strong>${p.name}</strong> (${p.w}kg • ${p.targetKcal} kcal)</span><div class="patient-actions"><button class="btn-icon" onclick="loadPatient(${i})">Carica</button><button class="btn-del" onclick="deletePatient(${i})">🗑️</button></div></div>`
-      ).join("");
+      if (!list.length) { box.innerHTML = '<p class="sub" style="margin:0;">Nessun caso salvato.</p>'; return; }
+      box.innerHTML = list.map(function(p, i) {
+        return '<div class="patient-chip"><span><strong>' + p.code + '</strong> (BMI ' + p.bmi + ' • ' + p.targetKcal + ' kcal)</span><div class="patient-actions"><button class="btn-icon" onclick="loadPatient(' + i + ')">Carica</button><button class="btn-del" onclick="deletePatient(' + i + ')">🗑️</button></div></div>';
+      }).join("");
     }
 
-    async function callGemini(prompt, imgObj = null) {
+    async function callGemini(prompt, imgObj) {
       const key = localStorage.getItem("mindlab_api_key");
       if (!key) { openModal(); throw new Error("Inserisci prima la Chiave API."); }
       const sub = "generative" + "language";
@@ -566,46 +576,60 @@
       parts.push({ text: prompt });
       const res = await fetch(url, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts }] })
+        body: JSON.stringify({ contents: [{ parts: parts }] })
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error?.message || "Errore API");
-      return data.candidates?.[0]?.content?.parts?.[0]?.text || "Nessuna risposta.";
+      if (!res.ok) throw new Error((data.error && data.error.message) ? data.error.message : "Errore API");
+      return (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0].text) || "Nessuna risposta.";
     }
 
-    async function generateDietPlan() {
+    async function generateSupervisedDraft() {
       computeNeeds();
+      const t = currentTargets;
       const wake = document.getElementById("q-wake").value || "07:00";
-      const sleep = document.getElementById("q-sleep").value || "23:30";
+      const sleep = document.getElementById("q-sleep").value || "23:00";
       const job = document.getElementById("q-job").value;
       const lunch = document.getElementById("q-lunch").value;
       const workout = document.getElementById("q-workout").value;
+      const clinical = scrubPII(document.getElementById("q-clinical").value.trim(), t.code) || "Non documentate / Da verificare";
+      const meds = scrubPII(document.getElementById("q-meds").value.trim(), t.code) || "Nessuna terapia riferita / Da verificare";
+      const gut = document.getElementById("q-gut").value;
+      const sleepq = document.getElementById("q-sleepq").value;
       const water = document.getElementById("q-water").value;
       const coffee = document.getElementById("q-coffee").value;
       const alcohol = document.getElementById("q-alcohol").value;
-      const meals = document.getElementById("q-meals").value;
-      const cravings = document.getElementById("q-cravings").value;
-      const sleepq = document.getElementById("q-sleepq").value;
-      const gut = document.getElementById("q-gut").value;
-      const planType = document.getElementById("plan-type").value;
-      const rawNotes = document.getElementById("plan-notes").value.trim();
-
-      const safeNotes = scrubPII(rawNotes, currentTargets.name);
+      const notes = scrubPII(document.getElementById("plan-notes").value.trim(), t.code) || "Nessuna nota aggiuntiva";
 
       const btn = document.getElementById("plan-btn");
       const editor = document.getElementById("plan-editor");
       const hint = document.getElementById("edit-hint");
       const pdfBtn = document.getElementById("pdf-plan-btn");
-      btn.disabled = true; btn.textContent = "Elaborazione bozza clinica...";
+      btn.disabled = true; btn.textContent = "Elaborazione bozza per supervisione...";
       pdfBtn.style.display = "none"; hint.style.display = "none";
 
-      const anamnesisAnon = `Sveglia: ${wake} | Sonno: ${sleep} (${sleepq}) | Routine: ${job} | Pranzo: ${lunch} | Allenamento: ${workout} | Acqua attuale: ${water} | Caffeina: ${coffee} | Alcol/Dolci: ${alcohol} | Pasti abituali: ${meals} | Fame nervosa: ${cravings} | Alvo/Digestione: ${gut}`;
-
       try {
-        const t = currentTargets;
-        const prompt = `Agisci come un Biologo Nutrizionista clinico esperto (linee guida SINU / LARN e Dieta Mediterranea). Elabora la bozza di un piano nutrizionale anonimo che verrà poi revisionato e validato dal ${DOCTOR_NAME}.\n\nPARAMETRI FISIOLOGICI ANONIMI:\nSoggetto anonimo | Sesso: ${t.sex} | Età: ${t.age} anni | Peso: ${t.w} kg | Altezza: ${t.h} cm | BMI: ${t.bmi}\nBMR: ${t.bmr} kcal | TDEE: ${t.tdee} kcal | Target Giornaliero: ${t.targetKcal} kcal\nMacro target: Proteine ${t.proG}g | Carboidrati ${t.choG}g | Grassi ${t.fatG}g | Fibra ${t.fibG}g | Idratazione target: ${t.waterL} L\n\nANAMNESI STILE DI VITA:\n${anamnesisAnon}\nPreferenze/Note cliniche anonime: "${safeNotes || "Nessuna restrizione particolare"}"\n\nStruttura richiesta: "${planType}".\n\nRegole obbligatorie:\n1. Calibra gli ORARI ESATTI dei pasti sull'orario di sveglia (${wake}), sonno (${sleep}), lavoro (${job}) e allenamento (${workout}).\n2. Adatta la praticità del pranzo a: "${lunch}" e inserisci strategie mirate per gestire "${cravings}", l'idratazione (${water} -> ${t.waterL}L), i caffè (${coffee}) e l'alvo (${gut}).\n3. Indica TUTTE le grammature pesate a crudo e al netto degli scarti con bilanciamento kcal/macro per pasto.\n4. Chiudi con una TABELLA DELLE SOSTITUZIONI ISOENERGETICHE (carboidrati, proteine, grassi) chiara per il paziente.\n5. Usa testo pulito senza simboli markdown complessi (niente cancelletti # o asterischi ** superflui).`;
+        const prompt = "Sei un docente universitario di Scienze della Nutrizione Umana (LM-61). Devi redigere una BOZZA DIDATTICA PER SUPERVISIONE (non validata, da sottoporre a professionista abilitato) seguendo rigorosamente le Linee Guida CREA 2018, i LARN V revisione (SINU), i pareri EFSA sulla caffeina e le note di sicurezza AIFA/EMA.\n\n" +
+          "1. DATI ANTROPOMETRICI E RICALCOLO (ANONIMI):\n" +
+          "Soggetto: " + t.sex + ", " + t.age + " anni | Peso attuale: " + t.w + " kg (abituale: " + t.habitW + " kg) | Altezza: " + t.h + " cm | BMI: " + t.bmi + "\n" +
+          "BMR Mifflin-St Jeor: " + t.bmr + " kcal | PAL: " + t.pal + " | TDEE: " + t.tdee + " kcal\n" +
+          "Target proposto: " + t.targetKcal + " kcal/die | Riferimento proteico: " + t.refWeightLabel + "\n" +
+          "Macro target: Proteine " + t.proG + "g (" + t.proPct + "%) | Carboidrati " + t.choG + "g (" + t.choPct + "%) | Grassi " + t.fatG + "g (" + t.fatPctReal + "%) | Fibra: " + t.fibG + "g | Fluidi LARN: " + t.waterRef + "\n" +
+          "Rationale: " + t.goalNote + "\n\n" +
+          "2. ANAMNESI CLINICA, FARMACOLOGICA E STILE DI VITA:\n" +
+          "Sveglia: " + wake + " | Sonno: " + sleep + " (" + sleepq + ") | Lavoro: " + job + " | Pasti fuori casa: " + lunch + " | Attivita fisica: " + workout + "\n" +
+          "Condizioni cliniche: " + clinical + "\n" +
+          "Farmaci / Terapia incretinica (es. GLP-1/tirzepatide): " + meds + "\n" +
+          "Sintomi GI e alvo: " + gut + " | Fluidi attuali: " + water + " | Caffe: " + coffee + " | Alcol: " + alcohol + "\n" +
+          "Preferenze / Esami / Note: " + notes + "\n\n" +
+          "REGOLE OBBLIGATORIE (PENA INVALIDAZIONE DELL'ESERCIZIO):\n" +
+          "A) Non usare MAI titoli professionali o firme abilitanti: dichiara esplicitamente che e una BOZZA PER SUPERVISIONE (Studente LM-61).\n" +
+          "B) Rispetta rigorosamente le FREQUENZE SETTIMANALI CREA 2018: Frutta 2-3 porzioni/die da 150g; Verdura 200g pranzo e cena (oppure insalata a foglia 80g); Legumi 2-4 volte/sett; Pesce 2-3 volte/sett (distinguere fresco da conservato/sodio); Carne bianca 1-3 volte/sett; Carne rossa max 1 volta/sett; Uova 2-4/sett; Formaggi max 3/sett; Salumi/affettati SOLO occasionali (max 1 volta o assenti).\n" +
+          "C) COERENZA ARITMETICA REALE: La somma calorica e proteica effettiva degli alimenti inseriti nella giornata/settimana DEVE corrispondere realmente a " + t.targetKcal + " kcal e " + t.proG + " g di proteine (non lasciare il menu sotto-target!). Indica tutte le grammature a crudo e al netto degli scarti.\n" +
+          "D) SICUREZZA CLINICA E FARMACI: Se sono indicati farmaci (es. Mounjaro/tirzepatide, insulina, diuretici) o sintomi GI, inserisci una sezione esplicita con i SEGNALI DI ALLARME AIFA/EMA (vomito persistente, diarrea severa, dolore addominale intenso, disidratazione) e il rimando obbligatorio al medico prescrittore. Non prescrivere caffeina dopo le 15:00 ne 4 litri d'acqua rigidi.\n" +
+          "E) Chiudi con: 1) TABELLA DI AUDIT NUTRIZIONALE (kcal, pro, cho, grassi, fibra, sodio stimato), 2) TABELLA SOSTITUZIONI VERIFICATE (specificando chiaramente se l'equivalenza e isoproteica o isoglucidica reale secondo tabelle CREA, mai equivalenze errate tra pasta e legumi o pollo e uova), 3) CRITERI DI FOLLOW-UP.\n" +
+          "F) Usa testo pulito senza cancelletti # o asterischi ** per una perfetta impaginazione PDF.";
 
-        const reply = await callGemini(prompt);
+        const reply = await callGemini(prompt, null);
         const cleanReply = reply.replace(/\*\*/g, "").replace(/###?/g, "");
         editor.value = cleanReply;
         hint.style.display = "block";
@@ -616,7 +640,7 @@
         editor.style.display = "block";
       } finally {
         btn.disabled = false;
-        btn.textContent = "✨ Rigenera Bozza Piano in Anteprima";
+        btn.textContent = "✨ Rigenera Bozza per Supervisione";
       }
     }
 
@@ -632,11 +656,13 @@
     function wrapLines(text, maxChars) {
       const rawLines = text.split("\n");
       const wrapped = [];
-      for (const line of rawLines) {
+      for (let i = 0; i < rawLines.length; i++) {
+        const line = rawLines[i];
         if (!line.trim()) { wrapped.push(""); continue; }
         const words = line.split(/\s+/);
         let cur = "";
-        for (const w of words) {
+        for (let j = 0; j < words.length; j++) {
+          const w = words[j];
           if ((cur + " " + w).trim().length <= maxChars) {
             cur = (cur + " " + w).trim();
           } else {
@@ -651,38 +677,48 @@
 
     function exportPlanToPDF() {
       const editedText = document.getElementById("plan-editor").value.trim();
-      if (!editedText) return alert("Genera o scrivi prima il testo del piano nell'anteprima.");
+      if (!editedText) return alert("Elabora prima la bozza nell'anteprima.");
       computeNeeds();
       const t = currentTargets;
       const dateStr = new Date().toLocaleDateString("it-IT");
 
       const headerBlock = [
-        `PIANO NUTRIZIONALE PERSONALIZZATO - ${DOCTOR_NAME.toUpperCase()}`,
-        `Biologo Nutrizionista  |  Data elaborazione: ${dateStr}`,
+        "BOZZA DIDATTICA PER SUPERVISIONE - NON VALIDATA PER USO CLINICO",
+        "Compilatore: " + STUDENT_LABEL + " | Data: " + dateStr,
         "--------------------------------------------------------------------------------",
-        `Assistito: ${t.name} (${t.sex}, ${t.age} anni) | Peso: ${t.w} kg | Altezza: ${t.h} cm | BMI: ${t.bmi}`,
-        `Fabbisogni LARN: Target ${t.targetKcal} kcal | Pro: ${t.proG}g | Cho: ${t.choG}g | Grassi: ${t.fatG}g | Fibra: ${t.fibG}g | Acqua: ${t.waterL}L`,
+        "Codice Anonimo: " + t.code + " (" + t.sex + ", " + t.age + " anni) | Peso: " + t.w + " kg | Alt: " + t.h + " cm | BMI: " + t.bmi,
+        "Ricalcolo LARN: BMR " + t.bmr + " | TDEE " + t.tdee + " | Target: " + t.targetKcal + " kcal | " + t.refWeightLabel,
+        "Macro Target: Pro " + t.proG + "g (" + t.proPct + "%) | Cho " + t.choG + "g (" + t.choPct + "%) | Grassi " + t.fatG + "g (" + t.fatPctReal + "%) | Fibra " + t.fibG + "g",
         "--------------------------------------------------------------------------------",
         ""
       ];
 
+      const supervisionBlock = [
+        "",
+        "--------------------------------------------------------------------------------",
+        "SEZ. 14 - SUPERVISIONE E VALIDAZIONE (DA COMPILARE A CURA DEL PROFESSIONISTA ABILITATO)",
+        "Lasciare vuoto finche la revisione clinica e il coordinamento col medico non sono completati.",
+        "Nome Professionista Abilitato: ___________________________  Albo/Num: ______________",
+        "Data Revisione: ______________  Firma e Timbro: ___________________________________"
+      ];
+
       const cleanBody = editedText.replace(/\*\*/g, "").replace(/###?/g, "");
-      const allLines = [...headerBlock, ...wrapLines(cleanBody, 88)];
+      const allLines = [].concat(headerBlock, wrapLines(cleanBody, 88), supervisionBlock);
 
       const linesPerPage = 51;
       const pages = [];
       for (let i = 0; i < allLines.length; i += linesPerPage) {
         pages.push(allLines.slice(i, i + linesPerPage));
       }
-      if (!pages.length) pages.push(["Piano vuoto"]);
+      if (!pages.length) pages.push(["Bozza vuota"]);
 
       let pdf = "%PDF-1.4\n";
       const offsets = [0];
-      const addObj = content => {
+      function addObj(content) {
         offsets.push(pdf.length);
-        pdf += `${offsets.length - 1} 0 obj\n${content}\nendobj\n`;
+        pdf += (offsets.length - 1) + " 0 obj\n" + content + "\nendobj\n";
         return offsets.length - 1;
-      };
+      }
 
       const catalogId = addObj("<< /Type /Catalog /Pages 2 0 R >>");
       const pagesId = addObj("<< /Type /Pages /Kids [] /Count 0 >>");
@@ -690,27 +726,27 @@
       const fontBoldId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
 
       const pageIds = [];
-      pages.forEach((pLines, pIdx) => {
+      pages.forEach(function(pLines, pIdx) {
         let stream = "BT\n/F2 11 Tf\n42 795 Td\n";
-        pLines.forEach((ln, idx) => {
+        pLines.forEach(function(ln, idx) {
           const safe = sanitizePdfText(ln);
           if (pIdx === 0 && idx === 0) {
-            stream += `/F2 12.5 Tf\n(${safe}) Tj\n0 -16 Td\n/F1 9.5 Tf\n`;
-          } else if (pIdx === 0 && (idx === 1 || idx === 3 || idx === 4)) {
-            stream += `/F2 9.5 Tf\n(${safe}) Tj\n0 -14 Td\n/F1 9.5 Tf\n`;
+            stream += "/F2 11.5 Tf\n(" + safe + ") Tj\n0 -15 Td\n/F1 9 Tf\n";
+          } else if (pIdx === 0 && (idx === 1 || idx === 3 || idx === 4 || idx === 5)) {
+            stream += "/F2 9 Tf\n(" + safe + ") Tj\n0 -13.5 Td\n/F1 9 Tf\n";
           } else {
-            stream += `(${safe}) Tj\n0 -13.6 Td\n`;
+            stream += "(" + safe + ") Tj\n0 -13.5 Td\n";
           }
         });
-        stream += `0 -8 Td\n/F1 7.5 Tf\n(${DOCTOR_NAME} - Piano validato dal professionista abilitato - Pag. ${pIdx + 1}/${pages.length}) Tj\nET`;
+        stream += "0 -8 Td\n/F1 7.5 Tf\n(BOZZA NON VALIDATA - Uso studio/supervisione LM-61 - Pag. " + (pIdx + 1) + "/" + pages.length + ") Tj\nET";
 
-        const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
-        const pageId = addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+        const contentId = addObj("<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream");
+        const pageId = addObj("<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 " + fontRegularId + " 0 R /F2 " + fontBoldId + " 0 R >> >> /Contents " + contentId + " 0 R >>");
         pageIds.push(pageId);
       });
 
-      const kidsStr = pageIds.map(id => `${id} 0 R`).join(" ");
-      const newPagesObj = `2 0 obj\n<< /Type /Pages /Kids [${kidsStr}] /Count ${pageIds.length} >>\nendobj\n`;
+      const kidsStr = pageIds.map(function(id) { return id + " 0 R"; }).join(" ");
+      const newPagesObj = "2 0 obj\n<< /Type /Pages /Kids [" + kidsStr + "] /Count " + pageIds.length + " >>\nendobj\n";
       const oldPagesStart = offsets[pagesId];
       const oldPagesEnd = pdf.indexOf("endobj\n", oldPagesStart) + 7;
       const diff = newPagesObj.length - (oldPagesEnd - oldPagesStart);
@@ -718,11 +754,11 @@
       for (let i = pagesId + 1; i < offsets.length; i++) offsets[i] += diff;
 
       const xrefPos = pdf.length;
-      pdf += `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+      pdf += "xref\n0 " + offsets.length + "\n0000000000 65535 f \n";
       for (let i = 1; i < offsets.length; i++) {
         pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
       }
-      pdf += `trailer\n<< /Size ${offsets.length} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+      pdf += "trailer\n<< /Size " + offsets.length + " /Root " + catalogId + " 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF";
 
       const bytes = new Uint8Array(pdf.length);
       for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xFF;
@@ -730,8 +766,8 @@
       const blob = new Blob([bytes], { type: "application/pdf" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      const safeName = (t.name || "Assistito").replace(/[^a-zA-Z0-9_-]/g, "_");
-      a.download = `Piano_${safeName}_Dr_Terranova_${dateStr.replace(/\//g, "-")}.pdf`;
+      const safeCode = (t.code || "Caso_Anonimo").replace(/[^a-zA-Z0-9_-]/g, "_");
+      a.download = "Bozza_Supervisione_" + safeCode + "_" + dateStr.replace(/\//g, "-") + ".pdf";
       a.click();
     }
 
@@ -748,25 +784,23 @@
         const u = "https://" + offHost + "/cgi/search.pl?search_terms=" + encodeURIComponent(q) + "&search_simple=1&action=process&json=1&page_size=6&lc=it";
         const res = await fetch(u);
         const data = await res.json();
-        const prods = (data.products || []).filter(p => p.nutriments && p.nutriments["energy-kcal_100g"] != null);
+        const prods = (data.products || []).filter(function(p) { return p.nutriments && p.nutriments["energy-kcal_100g"] != null; });
         if (!prods.length) {
-          box.innerHTML = '<p class="sub">Nessun prodotto trovato con valori completi. Prova con un termine più generico.</p>';
+          box.innerHTML = '<p class="sub">Nessun prodotto trovato con valori completi. Prova con un termine piu generico.</p>';
           return;
         }
         const f = grams / 100;
-        box.innerHTML = prods.map(p => {
+        box.innerHTML = prods.map(function(p) {
           const n = p.nutriments;
           const kcal = Math.round((n["energy-kcal_100g"] || 0) * f);
           const pro = ((n.proteins_100g || 0) * f).toFixed(1);
           const cho = ((n.carbohydrates_100g || 0) * f).toFixed(1);
           const sug = ((n.sugars_100g || 0) * f).toFixed(1);
           const fat = ((n.fat_100g || 0) * f).toFixed(1);
+          const sat = ((n["saturated-fat_100g"] || 0) * f).toFixed(1);
           const fib = ((n.fiber_100g || 0) * f).toFixed(1);
-          const ns = p.nutriscore_grade ? ` • Nutri-Score ${p.nutriscore_grade.toUpperCase()}` : "";
-          return `<div class="food-item">
-            <div class="food-title">${p.product_name || q} (${grams}g)${ns}</div>
-            <div>🔥 <strong>${kcal} kcal</strong> | 🥩 Pro: <strong>${pro}g</strong> | 🌾 Cho: <strong>${cho}g</strong> (zucch. ${sug}g) | 🥑 Grassi: <strong>${fat}g</strong> | 🌿 Fibra: <strong>${fib}g</strong></div>
-          </div>`;
+          const salt = ((n.salt_100g || 0) * f).toFixed(2);
+          return '<div class="food-item"><div class="food-title">' + (p.product_name || q) + ' (' + grams + 'g)</div><div>🔥 <strong>' + kcal + ' kcal</strong> | 🥩 Pro: <strong>' + pro + 'g</strong> | 🌾 Cho: <strong>' + cho + 'g</strong> (zucch. ' + sug + 'g) | 🥑 Grassi: <strong>' + fat + 'g</strong> (sat. ' + sat + 'g) | 🌿 Fibra: <strong>' + fib + 'g</strong> | 🧂 Sale: <strong>' + salt + 'g</strong></div></div>';
         }).join("");
       } catch (e) {
         box.innerHTML = '<p class="sub">Errore connessione database alimenti.</p>';
@@ -780,7 +814,7 @@
       if (!f) return;
       document.getElementById("vis-name").textContent = "✅ Foto: " + f.name;
       const r = new FileReader();
-      r.onload = e => {
+      r.onload = function(e) {
         visImgData = { mimeType: f.type || "image/jpeg", data: e.target.result.split(",")[1] };
         document.getElementById("vis-btn").disabled = false;
       };
@@ -790,21 +824,4 @@
     async function analyzeNutritionPhoto() {
       if (!visImgData) return;
       const btn = document.getElementById("vis-btn");
-      const out = document.getElementById("vis-out");
-      const notes = scrubPII(document.getElementById("vis-notes").value.trim(), currentTargets.name);
-      btn.disabled = true; btn.textContent = "Analisi bromatologica in corso...";
-      try {
-        const prompt = `Sei un Biologo Nutrizionista clinico. Analizza questa foto (etichetta nutrizionale, lista ingredienti o pasto). Note anonime: "${notes || "nessuna"}". Fornisci una valutazione professionale in 4 punti: 1) Scomposizione kcal e macronutrienti stimati, 2) Qualità degli ingredienti / additivi / zuccheri nascosti, 3) Impatto glicemico e sazietà, 4) Consigli pratici d'inserimento in un piano alimentare.`;
-        const reply = await callGemini(prompt, visImgData);
-        out.style.display = "block"; out.textContent = reply;
-      } catch (e) { out.style.display = "block"; out.textContent = "Errore: " + e.message; }
-      finally { btn.disabled = false; btn.textContent = "🧠 Analizza con IA Clinica"; }
-    }
-
-    updateBadge();
-    computeNeeds();
-    renderPatients();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-  </script>
-</body>
-</html>
+      const out = document.getElementById("vis-out

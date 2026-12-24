@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#062825" />
-  <title>NutriPro Nicola — Clinical Nutrition Suite</title>
+  <title>NutriPro — Dr. Nicola Terranova</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -24,7 +24,7 @@
       backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
       padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
     }
-    .brand { font-weight: 800; font-size: 1.06rem; }
+    .brand { font-weight: 800; font-size: 1.04rem; }
     .brand span { background: linear-gradient(135deg, var(--accent), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .sub-brand { display: block; font-size: 0.71rem; color: var(--success); font-weight: 700; }
     .btn-icon {
@@ -59,6 +59,13 @@
       border-radius: 12px; padding: 10px 12px; font-size: 0.92rem; font-family: inherit; margin-bottom: 10px;
     }
     textarea { min-height: 76px; resize: vertical; }
+    textarea.plan-editor {
+      min-height: 360px; line-height: 1.5; font-size: 0.9rem;
+      border: 1.5px solid var(--gold); background: #041d1a; margin-top: 8px;
+    }
+    .edit-hint {
+      font-size: 0.78rem; color: var(--gold); font-weight: 700; margin-top: 10px; display: none;
+    }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
@@ -78,7 +85,7 @@
     .btn-pdf {
       width: 100%; padding: 13px; border: none; border-radius: 12px;
       background: linear-gradient(135deg, #fb7185, #f59e0b);
-      color: #1f0912; font-weight: 800; font-size: 0.96rem; cursor: pointer; margin-bottom: 8px;
+      color: #1f0912; font-weight: 800; font-size: 0.96rem; cursor: pointer; margin-top: 6px; margin-bottom: 8px;
     }
     .btn-secondary {
       width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 12px;
@@ -125,8 +132,8 @@
 <body>
   <header>
     <div>
-      <div class="brand">🥗 <span>NutriPro Nicola</span></div>
-      <span class="sub-brand">🛡️ GDPR Privacy-by-Design Active</span>
+      <div class="brand">🥗 <span>Dr. Nicola Terranova</span></div>
+      <span class="sub-brand">NutriPro Clinical Suite • GDPR Safe</span>
     </div>
     <button id="apiBtn" class="btn-icon" onclick="openModal()">⚙️ IA</button>
   </header>
@@ -227,7 +234,7 @@
     <section id="tab-plan" class="tab-panel">
       <div class="card">
         <h2>📋 Anamnesi Alimentare & Stile di Vita</h2>
-        <p class="sub">Questionario clinico anonimizzato (ritmi circadiani, idratazione, abitudini e fisiologia) per calibrare il piano nutrizionale.</p>
+        <p class="sub">Questionario clinico anonimizzato per elaborare la bozza del piano, revisionarla nell'anteprima ed esportare il PDF ufficiale del Dr. Nicola Terranova.</p>
 
         <h3 class="sec-title">1. Ritmi Giornalieri, Lavoro & Sonno</h3>
         <div class="row2">
@@ -352,9 +359,11 @@
         <label>Gusti, Intolleranze, Allergie o Terapie (Non scrivere nomi/cognomi)</label>
         <textarea id="plan-notes" placeholder="Es. Predilige dieta mediterranea/siciliana, intolleranza al lattosio, no pesce azzurro (non inserire dati identificativi)..."></textarea>
 
-        <button id="plan-btn" class="btn-primary" onclick="generateDietPlan()">✨ Elabora Piano Nutrizionale (Invio Anonimo)</button>
-        <button id="pdf-plan-btn" class="btn-pdf" style="display:none;" onclick="exportPlanToPDF()">📄 Scarica Referto Piano in PDF</button>
-        <div id="plan-out" class="out-box"></div>
+        <button id="plan-btn" class="btn-primary" onclick="generateDietPlan()">✨ Genera Bozza Piano in Anteprima</button>
+
+        <div id="edit-hint" class="edit-hint">✍️ Anteprima Referto Modificabile: puoi correggere grammature o testo qui sotto prima di generare il PDF ufficiale:</div>
+        <textarea id="plan-editor" class="plan-editor" style="display:none;"></textarea>
+        <button id="pdf-plan-btn" class="btn-pdf" style="display:none;" onclick="exportPlanToPDF()">📄 Scarica PDF Ufficiale — Dr. Nicola Terranova</button>
       </div>
     </section>
 
@@ -421,8 +430,8 @@
 
   <script>
     const MODEL = "gemini-3.5-flash-lite";
+    const DOCTOR_NAME = "Dr. Nicola Terranova";
     let currentTargets = {};
-    let latestPlanText = "";
     let visImgData = null;
 
     function updateBadge() {
@@ -447,7 +456,6 @@
       btn.classList.add("active");
     }
 
-    // Filtro GDPR automatico: rimuove email, telefoni, codici fiscali ed eventuale nome paziente prima dell'invio all'IA
     function scrubPII(text, localName) {
       let clean = text || "";
       clean = clean.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[EMAIL_OSC]");
@@ -582,32 +590,33 @@
       const planType = document.getElementById("plan-type").value;
       const rawNotes = document.getElementById("plan-notes").value.trim();
 
-      // Sanitizzazione GDPR prima dell'invio
       const safeNotes = scrubPII(rawNotes, currentTargets.name);
 
       const btn = document.getElementById("plan-btn");
-      const out = document.getElementById("plan-out");
+      const editor = document.getElementById("plan-editor");
+      const hint = document.getElementById("edit-hint");
       const pdfBtn = document.getElementById("pdf-plan-btn");
-      btn.disabled = true; btn.textContent = "Elaborazione anonima in corso..."; pdfBtn.style.display = "none";
+      btn.disabled = true; btn.textContent = "Elaborazione bozza clinica...";
+      pdfBtn.style.display = "none"; hint.style.display = "none";
 
       const anamnesisAnon = `Sveglia: ${wake} | Sonno: ${sleep} (${sleepq}) | Routine: ${job} | Pranzo: ${lunch} | Allenamento: ${workout} | Acqua attuale: ${water} | Caffeina: ${coffee} | Alcol/Dolci: ${alcohol} | Pasti abituali: ${meals} | Fame nervosa: ${cravings} | Alvo/Digestione: ${gut}`;
 
       try {
         const t = currentTargets;
-        // ZERO dati identificativi inviati nel prompt (solo parametri fisiologici anonimi)
-        const prompt = `Agisci come un Biologo Nutrizionista clinico esperto (linee guida SINU / LARN e Dieta Mediterranea). Elabora uno schema nutrizionale anonimo.\n\nPARAMETRI FISIOLOGICI ANONIMI:\nSoggetto anonimo | Sesso: ${t.sex} | Età: ${t.age} anni | Peso: ${t.w} kg | Altezza: ${t.h} cm | BMI: ${t.bmi}\nBMR: ${t.bmr} kcal | TDEE: ${t.tdee} kcal | Target Giornaliero: ${t.targetKcal} kcal\nMacro target: Proteine ${t.proG}g | Carboidrati ${t.choG}g | Grassi ${t.fatG}g | Fibra ${t.fibG}g | Idratazione target: ${t.waterL} L\n\nANAMNESI STILE DI VITA:\n${anamnesisAnon}\nPreferenze/Note cliniche anonime: "${safeNotes || "Nessuna restrizione particolare"}"\n\nStruttura richiesta: "${planType}".\n\nRegole obbligatorie:\n1. Calibra gli ORARI ESATTI dei pasti sull'orario di sveglia (${wake}), sonno (${sleep}), lavoro (${job}) e allenamento (${workout}).\n2. Adatta la praticità del pranzo a: "${lunch}" e inserisci strategie mirate per gestire "${cravings}", l'idratazione (${water} -> ${t.waterL}L), i caffè (${coffee}) e l'alvo (${gut}).\n3. Indica TUTTE le grammature pesate a crudo e al netto degli scarti con bilanciamento kcal/macro per pasto.\n4. Chiudi con una TABELLA DELLE SOSTITUZIONI ISOENERGETICHE (carboidrati, proteine, grassi) chiara per il paziente.\n5. Usa testo pulito senza simboli markdown complessi (niente cancelletti # o asterischi ** superflui).`;
+        const prompt = `Agisci come un Biologo Nutrizionista clinico esperto (linee guida SINU / LARN e Dieta Mediterranea). Elabora la bozza di un piano nutrizionale anonimo che verrà poi revisionato e validato dal ${DOCTOR_NAME}.\n\nPARAMETRI FISIOLOGICI ANONIMI:\nSoggetto anonimo | Sesso: ${t.sex} | Età: ${t.age} anni | Peso: ${t.w} kg | Altezza: ${t.h} cm | BMI: ${t.bmi}\nBMR: ${t.bmr} kcal | TDEE: ${t.tdee} kcal | Target Giornaliero: ${t.targetKcal} kcal\nMacro target: Proteine ${t.proG}g | Carboidrati ${t.choG}g | Grassi ${t.fatG}g | Fibra ${t.fibG}g | Idratazione target: ${t.waterL} L\n\nANAMNESI STILE DI VITA:\n${anamnesisAnon}\nPreferenze/Note cliniche anonime: "${safeNotes || "Nessuna restrizione particolare"}"\n\nStruttura richiesta: "${planType}".\n\nRegole obbligatorie:\n1. Calibra gli ORARI ESATTI dei pasti sull'orario di sveglia (${wake}), sonno (${sleep}), lavoro (${job}) e allenamento (${workout}).\n2. Adatta la praticità del pranzo a: "${lunch}" e inserisci strategie mirate per gestire "${cravings}", l'idratazione (${water} -> ${t.waterL}L), i caffè (${coffee}) e l'alvo (${gut}).\n3. Indica TUTTE le grammature pesate a crudo e al netto degli scarti con bilanciamento kcal/macro per pasto.\n4. Chiudi con una TABELLA DELLE SOSTITUZIONI ISOENERGETICHE (carboidrati, proteine, grassi) chiara per il paziente.\n5. Usa testo pulito senza simboli markdown complessi (niente cancelletti # o asterischi ** superflui).`;
 
         const reply = await callGemini(prompt);
-        latestPlanText = reply;
-        out.style.display = "block";
-        out.textContent = reply;
+        const cleanReply = reply.replace(/\*\*/g, "").replace(/###?/g, "");
+        editor.value = cleanReply;
+        hint.style.display = "block";
+        editor.style.display = "block";
         pdfBtn.style.display = "block";
       } catch (e) {
-        out.style.display = "block";
-        out.textContent = "Errore: " + e.message;
+        editor.value = "Errore: " + e.message;
+        editor.style.display = "block";
       } finally {
         btn.disabled = false;
-        btn.textContent = "✨ Elabora Piano Nutrizionale (Invio Anonimo)";
+        btn.textContent = "✨ Rigenera Bozza Piano in Anteprima";
       }
     }
 
@@ -641,14 +650,15 @@
     }
 
     function exportPlanToPDF() {
-      if (!latestPlanText) return;
+      const editedText = document.getElementById("plan-editor").value.trim();
+      if (!editedText) return alert("Genera o scrivi prima il testo del piano nell'anteprima.");
       computeNeeds();
       const t = currentTargets;
       const dateStr = new Date().toLocaleDateString("it-IT");
 
       const headerBlock = [
-        "PIANO NUTRIZIONALE PERSONALIZZATO",
-        `Data elaborazione: ${dateStr}`,
+        `PIANO NUTRIZIONALE PERSONALIZZATO - ${DOCTOR_NAME.toUpperCase()}`,
+        `Biologo Nutrizionista  |  Data elaborazione: ${dateStr}`,
         "--------------------------------------------------------------------------------",
         `Assistito: ${t.name} (${t.sex}, ${t.age} anni) | Peso: ${t.w} kg | Altezza: ${t.h} cm | BMI: ${t.bmi}`,
         `Fabbisogni LARN: Target ${t.targetKcal} kcal | Pro: ${t.proG}g | Cho: ${t.choG}g | Grassi: ${t.fatG}g | Fibra: ${t.fibG}g | Acqua: ${t.waterL}L`,
@@ -656,7 +666,7 @@
         ""
       ];
 
-      const cleanBody = latestPlanText.replace(/\*\*/g, "").replace(/###?/g, "");
+      const cleanBody = editedText.replace(/\*\*/g, "").replace(/###?/g, "");
       const allLines = [...headerBlock, ...wrapLines(cleanBody, 88)];
 
       const linesPerPage = 51;
@@ -685,14 +695,14 @@
         pLines.forEach((ln, idx) => {
           const safe = sanitizePdfText(ln);
           if (pIdx === 0 && idx === 0) {
-            stream += `/F2 13 Tf\n(${safe}) Tj\n0 -18 Td\n/F1 9.5 Tf\n`;
-          } else if (pIdx === 0 && (idx === 3 || idx === 4)) {
+            stream += `/F2 12.5 Tf\n(${safe}) Tj\n0 -16 Td\n/F1 9.5 Tf\n`;
+          } else if (pIdx === 0 && (idx === 1 || idx === 3 || idx === 4)) {
             stream += `/F2 9.5 Tf\n(${safe}) Tj\n0 -14 Td\n/F1 9.5 Tf\n`;
           } else {
             stream += `(${safe}) Tj\n0 -13.6 Td\n`;
           }
         });
-        stream += `0 -8 Td\n/F1 7.5 Tf\n(Elaborato di supporto validato dal professionista abilitato - Pag. ${pIdx + 1}/${pages.length}) Tj\nET`;
+        stream += `0 -8 Td\n/F1 7.5 Tf\n(${DOCTOR_NAME} - Piano validato dal professionista abilitato - Pag. ${pIdx + 1}/${pages.length}) Tj\nET`;
 
         const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
         const pageId = addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R >>`);
@@ -721,7 +731,7 @@
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       const safeName = (t.name || "Assistito").replace(/[^a-zA-Z0-9_-]/g, "_");
-      a.download = `Piano_Nutrizionale_${safeName}_${dateStr.replace(/\//g, "-")}.pdf`;
+      a.download = `Piano_${safeName}_Dr_Terranova_${dateStr.replace(/\//g, "-")}.pdf`;
       a.click();
     }
 
